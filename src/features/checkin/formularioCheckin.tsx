@@ -6,6 +6,7 @@ import { CampoFormulario } from '../../componentes/moleculas/campoFormulario'
 import { CartoesEscolha } from '../../componentes/moleculas/cartoesEscolha'
 import { AvisoErro } from '../../componentes/moleculas/avisoErro'
 import { humores, dataLocalHoje, servicoCheckin, CheckinExistente, type CheckinSalvo, type Humor, type ServicoCheckin } from './servicoCheckin'
+import { notificarCheckinAtualizado } from '../home/checkinAtualizado'
 import './checkin.css'
 
 export function FormularioCheckin({ servico = servicoCheckin }: { servico?: ServicoCheckin }) {
@@ -54,6 +55,7 @@ export function FormularioCheckin({ servico = servicoCheckin }: { servico?: Serv
     try {
       const salvo = await servico.salvar({ data: registro?.data ?? dataLocalHoje(), humor, sonoHoras: horas, estudou: estudou === '' ? null : estudou === 'true', atividadeFisica: atividade === '' ? null : atividade === 'true', observacoes: nota.trim() }, registro?.id)
       setRegistro(salvo); setEditando(false); setConfirmado(true)
+      notificarCheckinAtualizado({ data: salvo.data, humor: salvo.humor })
     } catch (causa) {
       if (causa instanceof CheckinExistente) {
         setRegistro(causa.registro)
