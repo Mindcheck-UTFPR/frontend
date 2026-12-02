@@ -1,68 +1,41 @@
-import type { DiaSemanaHumor, FixtureTelaInicial } from './telaInicial'
-import { CHAVE_FIXTURE_CHECKINS_TELA_INICIAL, fixtureTelaInicial } from './telaInicial'
-
+import { servicoHistorico } from '../history/servicoHistorico'
+import type { DiaSemanaHumor, FixtureTelaInicial, HumorDia } from './telaInicial'
 export type EstadoTelaInicial =
-  | { status: 'loading' }
-  | { status: 'empty' }
-  | { status: 'error'; message: string }
-  | { status: 'ready'; dados: FixtureTelaInicial }
-
+  | { status: 'loading' } | { status: 'empty' }
+  | { status: 'error'; message: string } | { status: 'ready'; dados: FixtureTelaInicial }
 export interface ServicoTelaInicial {
   carregar(): Promise<EstadoTelaInicial>
   atualizarComCheckin(dias: DiaSemanaHumor[]): void
 }
-
+export const mapaHumor = {
+  muito_baixo: 'muito_triste', baixo: 'triste', neutro: 'neutro', bom: 'bem', muito_bom: 'feliz',
+} satisfies Record<string, HumorDia>
+export function diasDaSemana(agora = new Date()): DiaSemanaHumor[] {
+  const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(agora)
+  const data = new Date(`${hoje}T12:00:00Z`)
+  const domingo = new Date(data)
+  domingo.setUTCDate(data.getUTCDate() - data.getUTCDay())
+  return ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB'].map((rotulo, indice) => {
+    const dia = new Date(domingo)
+    dia.setUTCDate(domingo.getUTCDate() + indice)
+    const iso = dia.toISOString().slice(0, 10)
+    return { rotulo, data: iso, humor: null, atual: iso === hoje }
+  })
+}
 export const servicoTelaInicial: ServicoTelaInicial = {
   async carregar() {
-    await Promise.resolve()
-
-    if (typeof window === 'undefined') {
-      return {
-        status: 'ready',
-        dados: {
-          sequenciaCheckins: fixtureTelaInicial.sequenciaCheckins,
-          diasSemana: fixtureTelaInicial.diasSemana.map((dia) => ({ ...dia })),
-        },
-      }
-    }
-
-    try {
-      const salvo = window.sessionStorage.getItem(CHAVE_FIXTURE_CHECKINS_TELA_INICIAL)
-      if (salvo) {
-        const dias = JSON.parse(salvo) as DiaSemanaHumor[]
-        if (Array.isArray(dias) && dias.length === 7) {
-          return {
-            status: 'ready',
-            dados: {
-              sequenciaCheckins: fixtureTelaInicial.sequenciaCheckins,
-              diasSemana: dias,
-            },
-          }
-        }
-      }
-
-      return {
-        status: 'ready',
-        dados: {
-          sequenciaCheckins: fixtureTelaInicial.sequenciaCheckins,
-          diasSemana: fixtureTelaInicial.diasSemana.map((dia) => ({ ...dia })),
-        },
-      }
-    } catch {
-      return {
-        status: 'error',
-        message: 'Não foi possível carregar o resumo inicial.',
-      }
-    }
+    const dias = diasDaSemana()
+    const hoje = dias.find((dia) => dia.atual)!.data!
+    const { registros } = await servicoHistorico.listar({ inicio: dias[0].data!, fim: hoje, humor: '', pagina: 1 })
+    return { status: 'ready', dados: {
+      // Não inferir sequência a partir de uma semana parcial.
+      sequenciaCheckins: null,
+      diasSemana: dias.map((dia) => {
+        const registro = registros.find((item) => item.data === dia.data)
+        return { ...dia, humor: registro ? mapaHumor[registro.humor] : null }
+      }),
+    } }
   },
-
-  atualizarComCheckin(dias) {
-    if (typeof window === 'undefined') return
-
-    try {
-      window.sessionStorage.setItem(CHAVE_FIXTURE_CHECKINS_TELA_INICIAL, JSON.stringify(dias))
-    } catch {
-      // O estado em memória continua funcionando no componente/hook.
-    }
-  },
+  // A API é a fonte de dados; nenhum humor é persistido no navegador.
+  atualizarComCheckin() {},
 }

@@ -1,6 +1,7 @@
 import type { DiaSemanaHumor } from '../../features/home/telaInicial'
 
 const nomesHumor: Record<Exclude<DiaSemanaHumor['humor'], null>, string> = {
+  muito_triste: 'muito mal',
   triste: 'triste',
   neutro: 'neutro',
   bem: 'bem',
@@ -8,6 +9,7 @@ const nomesHumor: Record<Exclude<DiaSemanaHumor['humor'], null>, string> = {
 }
 
 const imagensHumor: Record<Exclude<DiaSemanaHumor['humor'], null>, string> = {
+  muito_triste: '/assets/checkin/muito-mal.svg',
   triste: '/assets/checkin/mal.svg',
   neutro: '/assets/checkin/regular.svg',
   bem: '/assets/checkin/bem.svg',

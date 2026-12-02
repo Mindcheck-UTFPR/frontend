@@ -3,6 +3,8 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { Inicio } from './inicio'
+import { servicoHistorico } from '../../features/history/servicoHistorico'
+import { diasDaSemana } from '../../features/home/telaInicialServico'
 import type { ServicoTelaInicial } from '../../features/home/telaInicialServico'
 
 vi.mock('../../features/auth/use-session', () => ({
@@ -13,7 +15,10 @@ vi.mock('../../features/auth/use-session', () => ({
   }),
 }))
 
+vi.mock('../../features/history/servicoHistorico', () => ({ servicoHistorico: { listar: vi.fn() } }))
+
 beforeEach(() => {
+  vi.mocked(servicoHistorico.listar).mockResolvedValue({ registros: [], temProxima: false })
   window.sessionStorage.clear()
 })
 
@@ -59,7 +64,7 @@ describe('Tela inicial MIND-123', () => {
 
     window.dispatchEvent(
       new CustomEvent('mindcheck:checkin-atualizado', {
-        detail: { data: '2026-12-03', humor: 'bom' },
+        detail: { data: diasDaSemana().find(dia => dia.atual)!.data, humor: 'bom' },
       }),
     )
 
@@ -69,33 +74,25 @@ describe('Tela inicial MIND-123', () => {
     })
   })
 
-  it('preserva o humor temporário ao remontar a tela inicial', async () => {
-    const primeira = render(
-      <MemoryRouter>
-        <Inicio />
-      </MemoryRouter>,
-    )
-
+  it('não mostra sequência fictícia nem persiste o humor no navegador', async () => {
+    render(<MemoryRouter><Inicio /></MemoryRouter>)
     await screen.findByRole('list', { name: /Resumo semanal/i })
+    expect(screen.queryByLabelText(/check-ins consecutivos/)).not.toBeInTheDocument()
+    expect(sessionStorage.getItem('mindcheck:home:weekly-fixture')).toBeNull()
+  })
 
-    window.dispatchEvent(
-      new CustomEvent('mindcheck:checkin-atualizado', {
-        detail: { data: '2026-12-03', humor: 'neutro' },
-      }),
-    )
+  it('mantém os atalhos e trata falha da API sem rejeição não capturada', async () => {
+    vi.mocked(servicoHistorico.listar).mockRejectedValue(new Error('offline'))
+    render(<MemoryRouter><Inicio /></MemoryRouter>)
+    await screen.findByRole('heading', { name: 'Não foi possível carregar seu resumo' })
+    expect(screen.getByRole('link', { name: /Como você está hoje/i })).toBeInTheDocument()
+  })
 
-    primeira.unmount()
-
-    render(
-      <MemoryRouter>
-        <Inicio />
-      </MemoryRouter>,
-    )
-
-    await waitFor(() => {
-      expect(screen.getByRole('list', { name: /Resumo semanal/i })).toBeInTheDocument()
-      expect(document.querySelector('img[src="/assets/checkin/regular.svg"]')).toBeInTheDocument()
-    })
+  it('não aplica um check-in de outra semana ao mesmo dia da semana atual', async () => {
+    render(<MemoryRouter><Inicio /></MemoryRouter>)
+    await screen.findByRole('list', { name: /Resumo semanal/i })
+    window.dispatchEvent(new CustomEvent('mindcheck:checkin-atualizado', { detail: { data: '2020-01-01', humor: 'bom' } }))
+    expect(document.querySelector('img[src="/assets/checkin/bem.svg"]')).not.toBeInTheDocument()
   })
 
   it('mostra estado vazio quando o serviço não tem dados', async () => {

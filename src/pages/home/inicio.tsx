@@ -21,37 +21,6 @@ export function Inicio({ servico }: { servico?: ServicoTelaInicial } = {}) {
   const { user: usuario } = useSession()
   const { estado, recarregar } = useTelaInicial(servico)
 
-  if (estado.status === 'loading') {
-    return (
-      <section className="home-page">
-        <EstadoCarregamento mensagem="Carregando seu resumo…" />
-      </section>
-    )
-  }
-
-  if (estado.status === 'error') {
-    return (
-      <section className="home-page">
-        <EstadoErro
-          titulo="Não foi possível carregar seu resumo"
-          mensagem={estado.message}
-          tentarNovamente={() => void recarregar()}
-        />
-      </section>
-    )
-  }
-
-  if (estado.status === 'empty') {
-    return (
-      <section className="home-page">
-        <EstadoVazio
-          titulo="Resumo indisponível"
-          mensagem="Os dados pessoais ainda não estão disponíveis."
-        />
-      </section>
-    )
-  }
-
   return (
     <section className="home-page">
       <header className="home-page__header">
@@ -62,16 +31,19 @@ export function Inicio({ servico }: { servico?: ServicoTelaInicial } = {}) {
         <p className="home-description">Veja seu resumo e escolha o próximo passo.</p>
       </header>
 
-      <section className="home-week" aria-label="Resumo da semana">
-        <div
+      {estado.status === 'loading' && <EstadoCarregamento mensagem="Carregando seu resumo…" />}
+      {estado.status === 'error' && <EstadoErro titulo="Não foi possível carregar seu resumo" mensagem={estado.message} tentarNovamente={() => void recarregar()} />}
+      {estado.status === 'empty' && <EstadoVazio titulo="Resumo indisponível" mensagem="Os dados pessoais ainda não estão disponíveis." />}
+      {estado.status === 'ready' && <section className="home-week" aria-label="Resumo da semana">
+        {estado.dados.sequenciaCheckins !== null && <div
           className="home-week__sequence"
-          aria-label={`${estado.dados.sequenciaCheckins} check-ins consecutivos - valor temporário da MIND-123`}
+          aria-label={`${estado.dados.sequenciaCheckins} check-ins consecutivos`}
         >
           <IconeInterface nome="foguinho" tamanho={24} />
           <strong>{estado.dados.sequenciaCheckins}</strong>
-        </div>
+        </div>}
         <LinhaSemanalHumor dias={estado.dados.diasSemana} />
-      </section>
+      </section>}
 
       <div className="home-shortcuts">
         {atalhos.map((atalho) => (

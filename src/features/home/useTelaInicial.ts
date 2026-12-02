@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { EVENTO_CHECKIN_ATUALIZADO, type DetalheCheckinAtualizado } from './checkinAtualizado'
 import type { EstadoTelaInicial, ServicoTelaInicial } from './telaInicialServico'
@@ -6,7 +6,7 @@ import { servicoTelaInicial } from './telaInicialServico'
 import type { DiaSemanaHumor, HumorDia } from './telaInicial'
 
 const mapaHumor: Record<DetalheCheckinAtualizado['humor'], HumorDia> = {
-  muito_baixo: 'triste',
+  muito_baixo: 'muito_triste',
   baixo: 'triste',
   neutro: 'neutro',
   bom: 'bem',
@@ -16,9 +16,17 @@ const mapaHumor: Record<DetalheCheckinAtualizado['humor'], HumorDia> = {
 export function useTelaInicial(servico: ServicoTelaInicial = servicoTelaInicial) {
   const [estado, setEstado] = useState<EstadoTelaInicial>({ status: 'loading' })
 
+  const geracao = useRef(0)
+  const cancelar = useCallback(() => { geracao.current++ }, [])
   const carregar = useCallback(async () => {
+    const atual = ++geracao.current
     setEstado({ status: 'loading' })
-    setEstado(await servico.carregar())
+    try {
+      const proximo = await servico.carregar()
+      if (geracao.current === atual) setEstado(proximo)
+    } catch {
+      if (geracao.current === atual) setEstado({ status: 'error', message: 'Não foi possível carregar o resumo. Confira sua conexão e tente novamente.' })
+    }
   }, [servico])
 
   useEffect(() => {
@@ -26,8 +34,8 @@ export function useTelaInicial(servico: ServicoTelaInicial = servicoTelaInicial)
       void carregar()
     }, 0)
 
-    return () => window.clearTimeout(tarefa)
-  }, [carregar])
+    return () => { window.clearTimeout(tarefa); cancelar() }
+  }, [carregar, cancelar])
 
   useEffect(() => {
     const atualizar = (evento: Event) => {
@@ -38,16 +46,12 @@ export function useTelaInicial(servico: ServicoTelaInicial = servicoTelaInicial)
         if (estadoAtual.status !== 'ready') return estadoAtual
 
         const detalhe = custom.detail
-        const data = new Date(`${detalhe.data}T12:00:00`)
-        const indiceSemana = Number.isNaN(data.getTime()) ? null : data.getDay()
 
         const diasAtualizados: DiaSemanaHumor[] = estadoAtual.dados.diasSemana.map(
-          (dia, indice) => {
+          (dia) => {
             const coincideComData = Boolean(detalhe.data && dia.data === detalhe.data)
-            const coincideComFixture = indiceSemana === indice
-            const fallbackAtual = indiceSemana === null && dia.atual
 
-            return coincideComData || coincideComFixture || fallbackAtual
+            return coincideComData
               ? { ...dia, humor: mapaHumor[detalhe.humor] }
               : dia
           },
