@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { LayoutPrivado } from '../../../componentes/modelos/layoutPrivado'
+import { RotaAdministrativa } from '../../../routes/rotaAdministrativa'
 import { RotaPrivada } from '../../../routes/rotaPrivada'
 import { AuditoriaAdmin } from './auditoriaAdmin'
 import { InicioAdmin } from './inicioAdmin'
@@ -11,11 +12,11 @@ import { UsuariosAdmin } from './usuariosAdmin'
 
 let estadoSessao: {
   status: 'loading' | 'anonymous' | 'authenticated' | 'error'
-  user: { id: number; nome: string; email: string } | null
+  user: { id: number; nome: string; email: string; papel: 'usuario' | 'admin' } | null
   message: string
 } = {
   status: 'authenticated',
-  user: { id: 1, nome: 'Conta Teste', email: 'teste@example.test' },
+  user: { id: 1, nome: 'Conta Teste', email: 'teste@example.test', papel: 'admin' },
   message: '',
 }
 
@@ -33,10 +34,12 @@ function renderPrivado(caminho: string) {
       <Routes>
         <Route element={<RotaPrivada />}>
           <Route element={<LayoutPrivado acaoConta={null} />}>
+            <Route element={<RotaAdministrativa />}>
             <Route path="/dashboard/admin" element={<InicioAdmin />} />
             <Route path="/dashboard/admin/questionarios" element={<QuestionariosAdmin />} />
             <Route path="/dashboard/admin/usuarios" element={<UsuariosAdmin />} />
             <Route path="/dashboard/admin/auditoria" element={<AuditoriaAdmin />} />
+            </Route>
           </Route>
         </Route>
         <Route path="/login" element={<h1>Entre ou cadastre-se</h1>} />
@@ -46,10 +49,17 @@ function renderPrivado(caminho: string) {
 }
 
 describe('Páginas administrativas MIND-82', () => {
+  it.each(['/dashboard/admin', '/dashboard/admin/questionarios', '/dashboard/admin/usuarios', '/dashboard/admin/auditoria'])('recusa conta comum em %s', (caminho) => {
+    estadoSessao = { status: 'authenticated', user: { id: 1, nome: 'Conta Teste', email: 'teste@example.test', papel: 'usuario' }, message: '' }
+    renderPrivado(caminho)
+    expect(screen.getByRole('heading', { name: 'Acesso restrito' })).toBeInTheDocument()
+    expect(screen.queryByText('Em breve')).not.toBeInTheDocument()
+  })
+
   it('usuário autenticado acessa /dashboard/admin', () => {
     estadoSessao = {
       status: 'authenticated',
-      user: { id: 1, nome: 'Conta Teste', email: 'teste@example.test' },
+      user: { id: 1, nome: 'Conta Teste', email: 'teste@example.test', papel: 'admin' },
       message: '',
     }
 
@@ -85,7 +95,7 @@ describe('Páginas administrativas MIND-82', () => {
   ] as const)('renderiza o placeholder em %s', (caminho, titulo) => {
     estadoSessao = {
       status: 'authenticated',
-      user: { id: 1, nome: 'Conta Teste', email: 'teste@example.test' },
+      user: { id: 1, nome: 'Conta Teste', email: 'teste@example.test', papel: 'admin' },
       message: '',
     }
 

@@ -29,6 +29,7 @@ import { Login } from './pages/auth/login'
 import { BoasVindas } from './pages/auth/boasVindas'
 import { RecuperacaoSenha } from './pages/auth/recuperacaoSenha'
 import { Cadastro } from './pages/auth/cadastro'
+import { RotaAdministrativa } from './routes/rotaAdministrativa'
 import { RotaPrivada } from './routes/rotaPrivada'
 import { LayoutPublico } from './componentes/modelos/layoutPublico'
 import { LayoutPrivado } from './componentes/modelos/layoutPrivado'
@@ -101,10 +102,12 @@ export function App() {
             <Route path="/dashboard" element={<Painel />} />
             <Route path="/dashboard/results/:resultId" element={<ResultadoDetalhado />} />
 
+            <Route element={<RotaAdministrativa />}>
             <Route path="/dashboard/admin" element={<InicioAdmin />} />
             <Route path="/dashboard/admin/questionarios" element={<QuestionariosAdmin />} />
             <Route path="/dashboard/admin/usuarios" element={<UsuariosAdmin />} />
             <Route path="/dashboard/admin/auditoria" element={<AuditoriaAdmin />} />
+            </Route>
           </Route>
         </Route>
 
