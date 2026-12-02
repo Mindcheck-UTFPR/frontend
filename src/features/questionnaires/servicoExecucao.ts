@@ -11,8 +11,7 @@ export interface ServicoExecucao {
   salvarRascunho(dados: EnvioRespostas): Promise<void>
   concluir(dados: EnvioRespostas): Promise<{ resultadoId: string }>
 }
-const indisponivel = async (): Promise<never> => { throw new Error('Este questionário ainda não está disponível. Tente novamente mais tarde.') }
-export const servicoExecucao: ServicoExecucao = { carregar: indisponivel, salvarRascunho: indisponivel, concluir: indisponivel }
+export { apiExecucao as servicoExecucao } from './apiExecucao'
 export function respostaValida(p: Pergunta, valor?: string) {
   if (!valor?.trim()) return false
   return p.tipo === 'aberta' ? (!p.limiteCaracteres || valor.length <= p.limiteCaracteres) : p.opcoes.some(o => o.id === valor)
