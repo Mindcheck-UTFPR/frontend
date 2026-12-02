@@ -78,7 +78,7 @@ sessionStore.subscribe(()=>{
 export function obterSessaoExecucao(usuarioId:number,id:string,servico:ServicoExecucao){
   const chave=`${usuarioId}:${id}`
   const anterior=sessoes.get(chave)
-  if(anterior?.servico===servico)return anterior.sessao
+  if(anterior?.servico===servico && !anterior.sessao.getSnapshot().resultadoId)return anterior.sessao
   anterior?.sessao.descartar()
   const sessao=criarSessaoExecucao(id,servico);sessoes.set(chave,{servico,sessao});return sessao
 }

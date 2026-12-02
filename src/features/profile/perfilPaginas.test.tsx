@@ -29,7 +29,7 @@ it('usa somente nome e email ao salvar e aguarda a resposta',async()=>{
   expect(await screen.findByRole('status')).toHaveTextContent('Seus dados foram atualizados')
 })
 it('não informa alteração de senha com serviço indisponível',async()=>{
-  abrir()
+  abrir({ salvar: vi.fn(), alterarSenha: vi.fn().mockRejectedValue(new Error('Nenhuma mudança foi salva')) })
   fireEvent.change(screen.getByLabelText('Senha atual',{exact:true}),{target:{value:'atual-ficticia'}})
   fireEvent.change(screen.getByLabelText('Nova senha',{exact:true}),{target:{value:'nova-ficticia'}})
   fireEvent.change(screen.getByLabelText('Confirmar nova senha',{exact:true}),{target:{value:'nova-ficticia'}})

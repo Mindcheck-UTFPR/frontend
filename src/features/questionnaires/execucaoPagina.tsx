@@ -17,7 +17,7 @@ export function ExecucaoPagina({ modo='respostas',servico=servicoExecucao,usuari
   return <ConteudoExecucao key={`${id}:${questionnaireId}:${modo}`} modo={modo} id={questionnaireId} usuarioId={id} servico={servico}/>
 }
 function ConteudoExecucao({modo,id,usuarioId,servico}:{modo:'respostas'|'revisao';id:string;usuarioId:number;servico:ServicoExecucao}){
-  const sessao=obterSessaoExecucao(usuarioId,id,servico)
+  const [sessao]=useState(()=>obterSessaoExecucao(usuarioId,id,servico))
   const estado=useSyncExternalStore(sessao.subscribe,sessao.getSnapshot)
   const navegar=useNavigate(), [params,setParams]=useSearchParams()
   const [mapa,setMapa]=useState(false), [sair,setSair]=useState(false), [erroLocal,setErroLocal]=useState('')
