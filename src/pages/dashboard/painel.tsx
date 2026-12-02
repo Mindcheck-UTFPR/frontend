@@ -51,8 +51,8 @@ export function Painel() {
       {periodoAplicado && (
         <p className="dashboard-periodo-aplicado" role="status">
           {inicioAplicado || fimAplicado
-            ? `Período aplicado: ${inicioAplicado || 'início não informado'} até ${fimAplicado || 'fim não informado'}`
-            : 'Período aplicado: sem período selecionado'}
+            ? `Período selecionado (consulta ainda indisponível): ${inicioAplicado || 'início não informado'} até ${fimAplicado || 'fim não informado'}`
+            : 'Período selecionado (consulta ainda indisponível): sem período selecionado'}
         </p>
       )}
 
@@ -64,8 +64,8 @@ export function Painel() {
       ) : (
         <>
           <EstadoVazio
-            titulo="Sem dados no período"
-            mensagem="Não há informações registradas para exibir este dashboard."
+            titulo="Resumo ainda não disponível"
+            mensagem="A consulta do dashboard ainda não foi integrada. Os registros existentes continuam disponíveis no histórico."
           />
           <GraficoHumor />
           <ListaFatores fatores={fixtureFatoresDashboard.map((fator) => ({ ...fator }))} />

@@ -22,7 +22,7 @@ describe('Dashboard MIND-69', () => {
     )
 
     expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
-    expect(screen.getByText('Sem dados no período')).toBeInTheDocument()
+    expect(screen.getByText('Resumo ainda não disponível')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Evolução do humor' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Fatores mais registrados' })).toBeInTheDocument()
   })
@@ -34,7 +34,7 @@ describe('Dashboard MIND-69', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.getByRole('img', { name: 'Gráfico de humor indisponível por falta de dados' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Gráfico de humor aguardando integração' })).toBeInTheDocument()
     expect(screen.getByRole('table', { name: 'Alternativa textual ao gráfico de humor' })).toBeInTheDocument()
   })
 
@@ -76,7 +76,7 @@ describe('Dashboard MIND-69', () => {
     )
 
     fireEvent.click(screen.getByRole('button', { name: 'Filtrar' }))
-    expect(screen.getByText(/Período aplicado:/)).toBeInTheDocument()
+    expect(screen.getByText(/Período selecionado/)).toBeInTheDocument()
   })
 
   it('fornece alternativa textual dos fatores', () => {
