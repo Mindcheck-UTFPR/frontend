@@ -25,6 +25,15 @@ afterEach(() => {
 })
 
 describe('store de sessão', () => {
+  it('senha atual incorreta não renova nem encerra uma sessão válida', async () => {
+    fetchMock.mockResolvedValueOnce(reply(session()))
+    const store = createSessionStore()
+    await store.login('teste@example.test', 'senha')
+    fetchMock.mockResolvedValueOnce(reply({ erro: { codigo: 'SENHA_ATUAL_INVALIDA', mensagem: 'A senha atual está incorreta.' } }, 401))
+    await expect(store.request('/auth/senha', { method: 'POST', body: '{}' })).rejects.toMatchObject({ code: 'SENHA_ATUAL_INVALIDA' })
+    expect(store.getSnapshot().status).toBe('authenticated')
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
   it('não autentica por token fictício no localStorage', async () => {
     localStorage.setItem('token', 'inventado')
     const store = createSessionStore()

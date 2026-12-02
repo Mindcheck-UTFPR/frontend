@@ -128,7 +128,7 @@ export function createSessionStore() {
     try {
       return await attempt()
     } catch (error) {
-      if (!(error instanceof ApiError) || error.status !== 401 || epoch !== generation) throw error
+      if (!(error instanceof ApiError) || error.status !== 401 || error.code === 'SENHA_ATUAL_INVALIDA' || epoch !== generation) throw error
       if (access === sentAccess) await renew()
       try {
         return await attempt()

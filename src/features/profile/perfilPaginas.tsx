@@ -17,6 +17,7 @@ export function PerfilPagina() {
     <header className="profile-heading"><Link to="/home" aria-label="Voltar ao início">←</Link><h1>Perfil</h1></header>
     <div className="profile-identity"><Avatar nome={user.nome}/><h2>{user.nome}</h2><p>{user.email}</p></div>
     <dl className="profile-data"><div><dt>Nome completo</dt><dd>{user.nome}</dd></div><div><dt>E-mail</dt><dd>{user.email}</dd></div></dl>
+    {user.papel === 'admin' && <Link className="button button--subtle" to="/dashboard/admin">Painel administrativo</Link>}
     <Link className="button button--subtle" to="/profile/edit">Editar dados</Link>
     <Link className="profile-privacy-link" to="/profile/privacy">Privacidade da conta</Link>
     <div className="profile-logout"><LogoutButton/></div>
@@ -25,7 +26,7 @@ export function PerfilPagina() {
 export function EditarPerfilPagina({ servico = servicoPerfil, dadosIniciais }: { servico?: ServicoPerfil; dadosIniciais?: DadosPerfil }) {
   const { user } = useSession()
   const dados = dadosIniciais ?? user
-  return dados ? <FormularioPerfil key={dados.email} servico={servico} dados={dados}/> : <p role="status">Carregando perfil…</p>
+  return dados ? <FormularioPerfil key={user?.id ?? dados.email} servico={servico} dados={dados}/> : <p role="status">Carregando perfil…</p>
 }
 function FormularioPerfil({ servico, dados }: { servico: ServicoPerfil; dados: DadosPerfil }) {
   const [nome,setNome] = useState(dados.nome), [email,setEmail] = useState(dados.email)
