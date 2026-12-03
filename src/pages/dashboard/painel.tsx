@@ -6,17 +6,20 @@ import { UltimoResultado } from '../../componentes/moleculas/ultimoResultado'
 import { SeletorData } from '../../componentes/moleculas/seletorData'
 import { EstadoVazio } from '../../componentes/moleculas/estadoVazio'
 import { EstadoErro } from '../../componentes/moleculas/estadoErro'
-import { fixtureFatoresDashboard } from '../../features/dashboard/fixtureDashboard'
+import { EstadoCarregamento } from '../../componentes/moleculas/estadoCarregamento'
+import { fatoresDoResumo, rotulosHumorDashboard, servicoDashboard, type ResumoDashboard, type ServicoDashboard } from '../../features/dashboard/servicoDashboard'
 
-export function Painel() {
+export function Painel({ servico = servicoDashboard }: { servico?: ServicoDashboard } = {}) {
   const [inicio, setInicio] = useState('')
   const [fim, setFim] = useState('')
-  const [inicioAplicado, setInicioAplicado] = useState('')
-  const [fimAplicado, setFimAplicado] = useState('')
-  const [offline, setOffline] = useState(() =>
-    typeof navigator !== 'undefined' && navigator.onLine === false,
-  )
+  const [periodo, setPeriodo] = useState<{ inicio: string; fim: string } | undefined>()
   const [periodoAplicado, setPeriodoAplicado] = useState(false)
+  const [aviso, setAviso] = useState('')
+  const [resumo, setResumo] = useState<ResumoDashboard | null>(null)
+  const [erro, setErro] = useState('')
+  const [carregando, setCarregando] = useState(true)
+  const [tentativa, setTentativa] = useState(0)
+  const [offline, setOffline] = useState(() => typeof navigator !== 'undefined' && navigator.onLine === false)
 
   useEffect(() => {
     const atualizarConexao = () => setOffline(!navigator.onLine)
@@ -28,11 +31,31 @@ export function Painel() {
     }
   }, [])
 
+  useEffect(() => {
+    if (offline) return
+    let ativo = true
+    setCarregando(true)
+    setErro('')
+    servico.carregar(periodo).then((dados) => {
+      if (ativo) setResumo(dados)
+    }).catch((causa: unknown) => {
+      if (ativo) setErro(causa instanceof Error ? causa.message : 'Não foi possível carregar o dashboard.')
+    }).finally(() => {
+      if (ativo) setCarregando(false)
+    })
+    return () => { ativo = false }
+  }, [servico, periodo, tentativa, offline])
+
   const aplicarPeriodo = () => {
-    setInicioAplicado(inicio)
-    setFimAplicado(fim)
+    if ((inicio && !fim) || (!inicio && fim)) {
+      setAviso('Informe a data inicial e a data final.')
+      return
+    }
+    setAviso('')
+    setPeriodo(inicio && fim ? { inicio, fim } : undefined)
     setPeriodoAplicado(true)
   }
+  const semRegistros = resumo?.resumo.diasRegistrados === 0 && resumo.evolucaoQuestionarios.length === 0
 
   return (
     <section className="dashboard-page">
@@ -48,28 +71,27 @@ export function Painel() {
         <button type="button" className="button" onClick={aplicarPeriodo}>Filtrar</button>
       </section>
 
+      {aviso && <p className="dashboard-periodo-aplicado" role="alert">{aviso}</p>}
       {periodoAplicado && (
         <p className="dashboard-periodo-aplicado" role="status">
-          {inicioAplicado || fimAplicado
-            ? `Período selecionado (consulta ainda indisponível): ${inicioAplicado || 'início não informado'} até ${fimAplicado || 'fim não informado'}`
-            : 'Período selecionado (consulta ainda indisponível): sem período selecionado'}
+          {periodo ? `Período selecionado: ${periodo.inicio} até ${periodo.fim}` : 'Período selecionado: mês atual'}
         </p>
       )}
 
-      {offline ? (
-        <EstadoErro
-          titulo="Você está offline"
-          mensagem="Reconecte-se à internet para carregar o dashboard."
-        />
-      ) : (
+      {offline ? <EstadoErro titulo="Você está offline" mensagem="Reconecte-se à internet para carregar o dashboard." /> : carregando ? <EstadoCarregamento mensagem="Carregando seu resumo…" /> : erro ? <EstadoErro mensagem={erro} tentarNovamente={() => setTentativa((valor) => valor + 1)} /> : resumo && (
         <>
-          <EstadoVazio
-            titulo="Resumo ainda não disponível"
-            mensagem="A consulta do dashboard ainda não foi integrada. Os registros existentes continuam disponíveis no histórico."
-          />
-          <GraficoHumor />
-          <ListaFatores fatores={fixtureFatoresDashboard.map((fator) => ({ ...fator }))} />
-          <UltimoResultado />
+          {semRegistros && <EstadoVazio titulo="Nenhum registro neste período" mensagem="Os check-ins e questionários concluídos neste intervalo aparecem aqui." />}
+          {resumo.primeiroRegistro && (
+            <article className="dashboard-card">
+              <h2>Seu primeiro registro</h2>
+              <p>{new Date(`${resumo.primeiroRegistro.data}T12:00:00`).toLocaleDateString('pt-BR')} · {rotulosHumorDashboard[resumo.primeiroRegistro.humor]}</p>
+              <p>Ainda é cedo para comparar.</p>
+            </article>
+          )}
+          {resumo.resumo.diasRegistrados > 0 && <p>{resumo.resumo.diasRegistrados} check-in(s) no período.{resumo.resumo.mediaSonoHoras !== null ? ` Sono médio: ${resumo.resumo.mediaSonoHoras} h.` : ''}</p>}
+          <GraficoHumor serie={resumo.serieHumor} />
+          <ListaFatores fatores={fatoresDoResumo(resumo)} />
+          <UltimoResultado evolucao={resumo.evolucaoQuestionarios} />
         </>
       )}
 

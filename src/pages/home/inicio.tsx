@@ -28,7 +28,7 @@ export function Inicio({ servico }: { servico?: ServicoTelaInicial } = {}) {
           {usuario?.nome.trim().slice(0, 1).toLocaleUpperCase('pt-BR') || 'U'}
         </Link>
         <h1 className="profile-value">{usuario?.nome ? `Olá, ${usuario.nome}!` : 'Olá!'}</h1>
-        <p className="home-description">Veja seu resumo e escolha o próximo passo.</p>
+        <p className="home-description">{usuario?.papel === 'admin' ? 'Conta administrativa. O painel fica separado dos registros pessoais.' : 'Veja seu resumo e escolha o próximo passo.'}</p>
       </header>
 
       {estado.status === 'loading' && <EstadoCarregamento mensagem="Carregando seu resumo…" />}

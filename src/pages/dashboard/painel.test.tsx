@@ -3,6 +3,26 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { Painel } from './painel'
+import type { ResumoDashboard, ServicoDashboard } from '../../features/dashboard/servicoDashboard'
+
+const vazio: ResumoDashboard = {
+  periodo: { mes: '2026-12', dataInicio: '2026-12-01', dataFim: '2026-12-02', diasTotais: 2 },
+  resumo: { diasRegistrados: 0, humorPredominante: null, mediaIntensidade: null, mediaSonoHoras: null },
+  serieHumor: [],
+  serieSono: [],
+  fatores: {
+    sonoHoras: { media: null, registros: 0 },
+    estudou: { diasSim: 0, diasNao: 0, totalDiasPeriodo: 2 },
+    atividadeFisica: { diasSim: 0, diasNao: 0, totalDiasPeriodo: 2 },
+    relacoes: { media: null, registros: 0 },
+  },
+  evolucaoQuestionarios: [],
+  primeiroRegistro: null,
+}
+
+function servico(resumo: ResumoDashboard = vazio): ServicoDashboard {
+  return { carregar: vi.fn().mockResolvedValue(resumo) }
+}
 
 beforeEach(() => {
   vi.stubGlobal('navigator', { onLine: true })
@@ -14,97 +34,68 @@ afterEach(() => {
 })
 
 describe('Dashboard MIND-69', () => {
-  it('renderiza o título, período e as seções sem dados fictícios', () => {
-    render(
-      <MemoryRouter>
-        <Painel />
-      </MemoryRouter>,
-    )
+  it('renderiza o título, período e as seções sem dados fictícios', async () => {
+    render(<MemoryRouter><Painel servico={servico()} /></MemoryRouter>)
 
     expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
-    expect(screen.getByText('Resumo ainda não disponível')).toBeInTheDocument()
+    expect(await screen.findByText('Nenhum registro neste período')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Evolução do humor' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Fatores mais registrados' })).toBeInTheDocument()
   })
 
-  it('fornece alternativa textual ao gráfico', () => {
-    render(
-      <MemoryRouter>
-        <Painel />
-      </MemoryRouter>,
-    )
+  it('fornece alternativa textual ao gráfico', async () => {
+    render(<MemoryRouter><Painel servico={servico()} /></MemoryRouter>)
 
-    expect(screen.getByRole('img', { name: 'Gráfico de humor aguardando integração' })).toBeInTheDocument()
+    expect(await screen.findByRole('img', { name: 'Gráfico de humor sem registros no período' })).toBeInTheDocument()
     expect(screen.getByRole('table', { name: 'Alternativa textual ao gráfico de humor' })).toBeInTheDocument()
   })
 
-  it('renderiza categorias neutras de fatores sem dados', () => {
-    render(
-      <MemoryRouter>
-        <Painel />
-      </MemoryRouter>,
-    )
+  it('renderiza categorias de fatores sem dados', async () => {
+    render(<MemoryRouter><Painel servico={servico()} /></MemoryRouter>)
 
-    const tabela = screen.getByRole('table', {
-      name: 'Alternativa textual dos fatores mais registrados',
-    })
-
+    const tabela = await screen.findByRole('table', { name: 'Alternativa textual dos fatores mais registrados' })
     expect(within(tabela).getByText('Sono')).toBeInTheDocument()
     expect(within(tabela).getByText('Estudo')).toBeInTheDocument()
     expect(within(tabela).getByText('Atividade física')).toBeInTheDocument()
     expect(within(tabela).getByText('Humor')).toBeInTheDocument()
   })
 
-  it('oferece link real ao histórico de questionários sem criar resultado fictício', () => {
-    render(
-      <MemoryRouter>
-        <Painel />
-      </MemoryRouter>,
-    )
+  it('oferece link real ao histórico de questionários sem criar resultado fictício', async () => {
+    render(<MemoryRouter><Painel servico={servico()} /></MemoryRouter>)
 
-    expect(screen.getByRole('link', { name: 'Ver histórico de questionários' })).toHaveAttribute(
-      'href',
-      '/history/questionnaires',
-    )
+    expect(await screen.findByRole('link', { name: 'Ver histórico de questionários' })).toHaveAttribute('href', '/history/questionnaires')
+    expect(screen.getByText('Nenhum questionário concluído neste período.')).toBeInTheDocument()
   })
 
-  it('distingue período selecionado de período aplicado', () => {
-    render(
-      <MemoryRouter>
-        <Painel />
-      </MemoryRouter>,
-    )
-
+  it('distingue período selecionado de período aplicado', async () => {
+    render(<MemoryRouter><Painel servico={servico()} /></MemoryRouter>)
     fireEvent.click(screen.getByRole('button', { name: 'Filtrar' }))
     expect(screen.getByText(/Período selecionado/)).toBeInTheDocument()
+    expect(screen.queryByText(/consulta ainda indisponível/)).not.toBeInTheDocument()
   })
 
-  it('fornece alternativa textual dos fatores', () => {
-    render(
-      <MemoryRouter>
-        <Painel />
-      </MemoryRouter>,
-    )
+  it('mostra o primeiro registro quando só existe um check-in', async () => {
+    render(<MemoryRouter><Painel servico={servico({
+      ...vazio,
+      resumo: { ...vazio.resumo, diasRegistrados: 1, humorPredominante: 'bom' },
+      serieHumor: [{ data: '2026-12-01', humor: 'bom', intensidade: null }],
+      primeiroRegistro: { data: '2026-12-01', humor: 'bom', sonoHoras: null, estudou: null, atividadeFisica: null },
+    })} /></MemoryRouter>)
 
-    const tabela = screen.getByRole('table', {
-      name: 'Alternativa textual dos fatores mais registrados',
-    })
-
-    expect(within(tabela).getByText('Sono')).toBeInTheDocument()
-    expect(within(tabela).getByText('Estudo')).toBeInTheDocument()
-    expect(within(tabela).getByText('Atividade física')).toBeInTheDocument()
-    expect(within(tabela).getByText('Humor')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Seu primeiro registro' })).toBeInTheDocument()
+    expect(screen.getByText('Ainda é cedo para comparar.')).toBeInTheDocument()
   })
 
   it('mostra estado offline quando navigator.onLine é false', () => {
     vi.stubGlobal('navigator', { onLine: false })
-
-    render(
-      <MemoryRouter>
-        <Painel />
-      </MemoryRouter>,
-    )
-
+    render(<MemoryRouter><Painel servico={servico()} /></MemoryRouter>)
     expect(screen.getByRole('heading', { name: 'Você está offline' })).toBeInTheDocument()
+  })
+
+  it('mostra erro de consulta e permite tentar de novo', async () => {
+    const carregar = vi.fn().mockRejectedValue(new Error('Sua sessão expirou. Entre novamente.'))
+    render(<MemoryRouter><Painel servico={{ carregar }} /></MemoryRouter>)
+    expect(await screen.findByRole('heading', { name: 'Não foi possível carregar os dados' })).toBeInTheDocument()
+    expect(screen.getByText('Sua sessão expirou. Entre novamente.')).toBeInTheDocument()
   })
 })
