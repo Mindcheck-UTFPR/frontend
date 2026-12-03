@@ -20,6 +20,13 @@ export function Painel({ servico = servicoDashboard }: { servico?: ServicoDashbo
   const [carregando, setCarregando] = useState(true)
   const [tentativa, setTentativa] = useState(0)
   const [offline, setOffline] = useState(() => typeof navigator !== 'undefined' && navigator.onLine === false)
+  const chaveConsulta = `${periodo?.inicio ?? ''}|${periodo?.fim ?? ''}|${tentativa}|${offline}`
+  const [chaveAnterior, setChaveAnterior] = useState(chaveConsulta)
+  if (chaveConsulta !== chaveAnterior) {
+    setChaveAnterior(chaveConsulta)
+    setCarregando(true)
+    setErro('')
+  }
 
   useEffect(() => {
     const atualizarConexao = () => setOffline(!navigator.onLine)
@@ -34,8 +41,6 @@ export function Painel({ servico = servicoDashboard }: { servico?: ServicoDashbo
   useEffect(() => {
     if (offline) return
     let ativo = true
-    setCarregando(true)
-    setErro('')
     servico.carregar(periodo).then((dados) => {
       if (ativo) setResumo(dados)
     }).catch((causa: unknown) => {

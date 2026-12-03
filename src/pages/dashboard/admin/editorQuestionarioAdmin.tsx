@@ -95,6 +95,12 @@ function Edicao({ id, servico }: { id: string; servico: ServicoQuestionarioAdmin
   const [aviso, setAviso] = useState('')
   const [carregando, setCarregando] = useState(true)
   const [ocupado, setOcupado] = useState(false)
+  const [origem, setOrigem] = useState({ id, servico })
+  if (origem.id !== id || origem.servico !== servico) {
+    setOrigem({ id, servico })
+    setCarregando(true)
+    setErro('')
+  }
 
   const aplicar = (atual: QuestionarioAdmin, preferida?: number) => {
     const versao = atual.versoes.find((item) => item.id === preferida) ?? atual.versoes.find((item) => !item.publicadaEm) ?? atual.versoes.at(-1)
@@ -108,7 +114,6 @@ function Edicao({ id, servico }: { id: string; servico: ServicoQuestionarioAdmin
 
   useEffect(() => {
     let ativo = true
-    setCarregando(true)
     servico.detalhar(id).then((resposta) => {
       if (ativo) aplicar(resposta.questionario)
     }).catch((causa: unknown) => {
