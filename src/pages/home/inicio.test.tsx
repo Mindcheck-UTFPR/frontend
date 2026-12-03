@@ -7,10 +7,14 @@ import { servicoHistorico } from '../../features/history/servicoHistorico'
 import { diasDaSemana } from '../../features/home/telaInicialServico'
 import type { ServicoTelaInicial } from '../../features/home/telaInicialServico'
 
+const sessao = vi.hoisted(() => ({
+  user: { id: 1, nome: 'Ana', email: 'ana@example.test', papel: 'usuario' as 'usuario' | 'admin' },
+}))
+
 vi.mock('../../features/auth/use-session', () => ({
   useSession: () => ({
     status: 'authenticated',
-    user: { id: 1, nome: 'Ana', email: 'ana@example.test' },
+    user: sessao.user,
     message: '',
   }),
 }))
@@ -18,6 +22,7 @@ vi.mock('../../features/auth/use-session', () => ({
 vi.mock('../../features/history/servicoHistorico', () => ({ servicoHistorico: { listar: vi.fn() } }))
 
 beforeEach(() => {
+  sessao.user = { id: 1, nome: 'Ana', email: 'ana@example.test', papel: 'usuario' }
   vi.mocked(servicoHistorico.listar).mockResolvedValue({ registros: [], temProxima: false })
   window.sessionStorage.clear()
 })
@@ -40,6 +45,14 @@ describe('Tela inicial MIND-123', () => {
     expect(screen.getByRole('link', { name: /Seus questionários/i })).toHaveAttribute('href', '/questionnaires')
     expect(screen.getByRole('link', { name: /Minha evolução/i })).toHaveAttribute('href', '/dashboard')
     expect(screen.getByRole('link', { name: /Meu histórico/i })).toHaveAttribute('href', '/history')
+    expect(screen.queryByRole('link', { name: /Painel administrativo/i })).not.toBeInTheDocument()
+  })
+
+  it('mostra o painel quando a sessão é administrativa', async () => {
+    sessao.user = { ...sessao.user, papel: 'admin' }
+    render(<MemoryRouter><Inicio /></MemoryRouter>)
+    expect(await screen.findByText('Conta administrativa. O painel fica separado dos registros pessoais.')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Painel administrativo/i })).not.toBeInTheDocument()
   })
 
   it('renderiza os sete dias e uma descrição textual da semana', async () => {

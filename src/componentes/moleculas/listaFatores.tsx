@@ -29,7 +29,7 @@ export function ListaFatores({ fatores }: { fatores: FatorDashboard[] }) {
               {fatores.map((fator) => (
                 <tr key={fator.nome}>
                   <th scope="row">{fator.nome}</th>
-                  <td>{fator.percentual === null ? 'Sem dados' : `${fator.percentual}%`}</td>
+                  <td>{fator.texto ?? (fator.percentual === null ? 'Sem dados' : `${fator.percentual}%`)}</td>
                 </tr>
               ))}
             </tbody>

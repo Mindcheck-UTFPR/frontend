@@ -1,9 +1,10 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { RecuperacaoPagina } from './recuperacaoPagina'
 import { ErroRecuperacao, type ServicoRecuperacao } from './servicoRecuperacao'
-afterEach(cleanup)
+beforeEach(() => { vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('sem rede'))) })
+afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 function abrir(servico?: ServicoRecuperacao, rota = '/password-recovery') { render(<MemoryRouter initialEntries={[rota]}><RecuperacaoPagina servico={servico}/></MemoryRouter>) }
 it('valida e-mail e não informa envio com serviço indisponível', async () => {
   abrir()

@@ -1,34 +1,27 @@
 import { Link } from 'react-router-dom'
-
-import { EstadoVazio } from '../../../componentes/moleculas/estadoVazio'
+import { CabecalhoAdmin } from './cabecalhoAdmin'
 
 const modulos = [
-  { titulo: 'Questionários', caminho: '/dashboard/admin/questionarios' },
-  { titulo: 'Usuários autorizados', caminho: '/dashboard/admin/usuarios' },
-  { titulo: 'Auditoria', caminho: '/dashboard/admin/auditoria' },
+  { titulo: 'Questionários', caminho: '/dashboard/admin/questionarios', texto: 'Versões publicadas e rascunhos.' },
+  { titulo: 'Usuários autorizados', caminho: '/dashboard/admin/usuarios', texto: 'Contas já cadastradas.' },
+  { titulo: 'Auditoria', caminho: '/dashboard/admin/auditoria', texto: 'Publicações registradas.' },
 ]
 
 export function InicioAdmin() {
   return (
     <section className="admin-page">
-      <header className="admin-page__header">
+      <CabecalhoAdmin>
         <p className="admin-page__eyebrow">Administração</p>
         <h1>Painel administrativo</h1>
         <p>Escolha o módulo administrativo que deseja consultar.</p>
-      </header>
+      </CabecalhoAdmin>
 
       <div className="admin-page__grid">
         {modulos.map((modulo) => (
           <article className="admin-card" key={modulo.caminho}>
             <h2>{modulo.titulo}</h2>
-            <EstadoVazio titulo="Em breve" />
-            <Link
-              aria-label={`Abrir ${modulo.titulo}`}
-              className="button button--subtle"
-              to={modulo.caminho}
-            >
-              Abrir
-            </Link>
+            <p>{modulo.texto}</p>
+            <Link aria-label={`Abrir ${modulo.titulo}`} className="button button--subtle" to={modulo.caminho}>Abrir</Link>
           </article>
         ))}
       </div>

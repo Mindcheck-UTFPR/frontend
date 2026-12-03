@@ -2,8 +2,9 @@
 // Dados fictícios para visualização enquanto MIND-26/MIND-64 não entregarem o contrato.
 
 export type FatorDashboard = {
-  nome: 'Sono' | 'Estudo' | 'Atividade física' | 'Humor'
+  nome: 'Sono' | 'Estudo' | 'Atividade física' | 'Humor' | 'Relações'
   percentual: number | null
+  texto?: string
 }
 
 export const fixtureFatoresDashboard: FatorDashboard[] = [

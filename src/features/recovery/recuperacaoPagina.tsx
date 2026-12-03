@@ -64,7 +64,7 @@ export function RecuperacaoPagina({ servico = servicoRecuperacao }: { servico?: 
         <Botao type="submit">{ocupado ? 'Aguarde…' : espera > 0 ? `Aguarde ${espera}s` : token ? 'Salvar nova senha' : enviado ? 'Reenviar' : 'Enviar'}</Botao>
       </fieldset></form>}
       {linkInvalido && <Botao onClick={() => { setToken(''); setLinkInvalido(false); setErro('') }}>Solicitar novo link</Botao>}
-      {!token && <p className="recovery-help">O e-mail pode levar alguns minutos para chegar.<br/>Confira também a caixa de spam.</p>}
+      {!token && <p className="recovery-help">Nenhum e-mail é enviado neste ambiente. Se a conta existir, a API grava o link somente neste computador.</p>}
     </>}
     <Link className="recovery-login" to="/login">Voltar ao login</Link>
   </section>
