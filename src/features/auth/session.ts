@@ -192,8 +192,8 @@ export function createSessionStore() {
         })
       clear('Você saiu da sua conta.')
     },
-    forget: () =>
-      clear('Sessão removida deste dispositivo. A revogação no servidor não foi confirmada.'),
+    forget: (mensagem = 'Sessão removida deste dispositivo. A revogação no servidor não foi confirmada.') =>
+      clear(mensagem),
   }
 }
 
