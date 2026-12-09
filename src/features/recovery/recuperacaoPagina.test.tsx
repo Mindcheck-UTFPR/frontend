@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { RecuperacaoPagina } from './recuperacaoPagina'
 import { ErroRecuperacao, type ServicoRecuperacao } from './servicoRecuperacao'
@@ -44,4 +44,22 @@ it('trata token inválido e permite solicitar outro sem guardar a senha', async 
   fireEvent.click(screen.getByRole('button',{name:'Solicitar novo link'}))
   expect(screen.getByLabelText('E-mail')).toBeInTheDocument()
   expect(screen.queryByLabelText('Nova senha',{exact:true})).not.toBeInTheDocument()
+})
+
+it('mantém o token do fragmento apenas em memória depois de limpar a URL', async () => {
+  const redefinir = vi.fn().mockResolvedValue(undefined)
+  function RotaAtual() {
+    const location = useLocation()
+    return <output aria-label="URL atual">{location.pathname + location.search + location.hash}</output>
+  }
+  render(<MemoryRouter initialEntries={['/password-recovery#token=token-fixture']}>
+    <RecuperacaoPagina servico={{ solicitar: vi.fn(), redefinir }} />
+    <RotaAtual />
+  </MemoryRouter>)
+  expect(screen.getByLabelText('URL atual')).toHaveTextContent(/^\/password-recovery$/)
+  fireEvent.change(screen.getByLabelText('Nova senha', { exact: true }), { target: { value: 'senha-ficticia' } })
+  fireEvent.change(screen.getByLabelText('Confirmar senha', { exact: true }), { target: { value: 'senha-ficticia' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Salvar nova senha' }))
+  expect(await screen.findByText('Senha alterada', { exact: true })).toBeInTheDocument()
+  expect(redefinir).toHaveBeenCalledWith({ token: 'token-fixture', senha: 'senha-ficticia' })
 })

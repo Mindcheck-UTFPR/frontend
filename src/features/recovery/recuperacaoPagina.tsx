@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { CampoFormulario } from '../../componentes/moleculas/campoFormulario'
 import { AvisoErro } from '../../componentes/moleculas/avisoErro'
 import { Botao } from '../../componentes/atomos/botao'
@@ -7,8 +7,9 @@ import { ErroRecuperacao, servicoRecuperacao, type ServicoRecuperacao } from './
 import './recuperacao.css'
 
 export function RecuperacaoPagina({ servico = servicoRecuperacao }: { servico?: ServicoRecuperacao }) {
-  const [params, setParams] = useSearchParams()
-  const [token, setToken] = useState(() => params.get('token') ?? '')
+  const { pathname, search, hash } = useLocation()
+  const navegar = useNavigate()
+  const [token, setToken] = useState(() => new URLSearchParams(hash.slice(1)).get('token') ?? new URLSearchParams(search).get('token') ?? '')
   const [email, setEmail] = useState('')
   const [erro, setErro] = useState('')
   const [campos, setCampos] = useState<Record<string,string>>({})
@@ -19,8 +20,13 @@ export function RecuperacaoPagina({ servico = servicoRecuperacao }: { servico?: 
   const [espera, setEspera] = useState(0)
   const pendente = useRef(false)
   useEffect(() => {
-    if (params.has('token')) { const p = new URLSearchParams(params); p.delete('token'); setParams(p, { replace:true }) }
-  }, [params,setParams])
+    const query = new URLSearchParams(search)
+    const fragmento = new URLSearchParams(hash.slice(1))
+    if (!query.has('token') && !fragmento.has('token')) return
+    query.delete('token')
+    fragmento.delete('token')
+    void navegar({ pathname, search: query.toString(), hash: fragmento.toString() }, { replace: true })
+  }, [hash, navegar, pathname, search])
   useEffect(() => {
     if (espera <= 0) return
     const timer = window.setTimeout(() => setEspera(v => Math.max(0,v - 1)), 1000)
