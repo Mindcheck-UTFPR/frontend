@@ -13,7 +13,15 @@ it('valida e-mail e não informa envio com serviço indisponível', async () => 
   fireEvent.change(screen.getByLabelText('E-mail'),{target:{value:'teste@example.test'}})
   fireEvent.click(screen.getByRole('button',{name:'Enviar'}))
   expect(await screen.findByRole('alert')).toHaveTextContent('ainda não está disponível')
-  expect(screen.queryByText(/Se houver uma conta/)).not.toBeInTheDocument()
+  expect(screen.queryByText(/Se o endereço estiver cadastrado/)).not.toBeInTheDocument()
+})
+it('não confirma envio se a entrega do link estiver indisponível (503)', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 503 })))
+  abrir()
+  fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'teste@example.test' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Enviar' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('ainda não está disponível')
+  expect(screen.queryByText(/Se o endereço estiver cadastrado|Nenhum e-mail é enviado/)).not.toBeInTheDocument()
 })
 it('usa confirmação genérica, respeita espera e impede pedido duplicado', async () => {
   let resolver!: (v:{tentarNovamenteEm:number})=>void
@@ -23,7 +31,7 @@ it('usa confirmação genérica, respeita espera e impede pedido duplicado', asy
   const b=screen.getByRole('button',{name:'Enviar'}); fireEvent.click(b); fireEvent.click(b)
   expect(solicitar).toHaveBeenCalledTimes(1)
   resolver({tentarNovamenteEm:30})
-  expect(await screen.findByRole('status')).toHaveTextContent('Se houver uma conta')
+  expect(await screen.findByRole('status')).toHaveTextContent('Se o endereço estiver cadastrado')
   expect(screen.getByRole('button',{name:'Aguarde 30s'})).toBeDisabled()
 })
 it('trata token inválido e permite solicitar outro sem guardar a senha', async () => {

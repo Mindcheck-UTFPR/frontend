@@ -14,7 +14,11 @@ export class ApiError extends Error {
   }
 }
 
-export async function http<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function http<T>(
+  path: string,
+  init: RequestInit = {},
+  formato: 'json' | 'pdf' = 'json',
+): Promise<T> {
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 15000)
   try {
@@ -25,6 +29,14 @@ export async function http<T>(path: string, init: RequestInit = {}): Promise<T> 
       credentials: 'omit',
       headers: { ...(init.body ? { 'Content-Type': 'application/json' } : {}), ...init.headers },
     })
+    if (response.ok && formato === 'pdf') {
+      const contentType = response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase()
+      if (contentType === 'application/pdf') {
+        const pdf = await response.blob()
+        if (pdf.size) return pdf as T
+      }
+      throw new ApiError(502, 'RESPOSTA_INVALIDA', 'O serviço não retornou um PDF válido.')
+    }
     if (response.status === 204) return undefined as T
     const data = await response.json().catch(() => null)
     if (!response.ok) {

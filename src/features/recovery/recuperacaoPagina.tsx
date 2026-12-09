@@ -55,7 +55,7 @@ export function RecuperacaoPagina({ servico = servicoRecuperacao }: { servico?: 
     {concluido ? <p role="status">Sua senha foi alterada. Entre novamente com a nova senha.</p> : <>
       <p className="recovery-description">{token ? 'Escolha uma senha para acessar sua conta.' : 'Insira o e-mail cadastrado na sua conta do MindCheck para recuperar sua senha.'}</p>
       <AvisoErro message={erro}/>
-      {enviado && <p className="success-notice" role="status">Se houver uma conta para esse e-mail, você receberá as instruções para recuperar o acesso.</p>}
+      {enviado && <p className="success-notice" role="status">Se o endereço estiver cadastrado, enviaremos um link para redefinir sua senha.</p>}
       {!linkInvalido && <form onSubmit={enviar} noValidate aria-busy={ocupado}><fieldset disabled={ocupado || espera > 0}>
         {token ? <>
           <CampoFormulario id="rec-senha" name="senha" label="Nova senha" type="password" autoComplete="new-password" required minLength={8} maxLength={128} placeholder="Mínimo de 8 caracteres" error={campos.senha}/>
@@ -64,7 +64,6 @@ export function RecuperacaoPagina({ servico = servicoRecuperacao }: { servico?: 
         <Botao type="submit">{ocupado ? 'Aguarde…' : espera > 0 ? `Aguarde ${espera}s` : token ? 'Salvar nova senha' : enviado ? 'Reenviar' : 'Enviar'}</Botao>
       </fieldset></form>}
       {linkInvalido && <Botao onClick={() => { setToken(''); setLinkInvalido(false); setErro('') }}>Solicitar novo link</Botao>}
-      {!token && <p className="recovery-help">Nenhum e-mail é enviado neste ambiente. Se a conta existir, a API grava o link somente neste computador.</p>}
     </>}
     <Link className="recovery-login" to="/login">Voltar ao login</Link>
   </section>

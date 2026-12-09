@@ -98,6 +98,30 @@ describe('store de sessão', () => {
       fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/auth/refresh')),
     ).toHaveLength(1)
   })
+  it('baixa PDF como Blob e renova a autenticação quando necessário', async () => {
+    fetchMock.mockResolvedValueOnce(reply(session()))
+    const store = createSessionStore()
+    await store.login('teste@example.test', 'senha')
+    fetchMock.mockResolvedValueOnce(reply({}, 401))
+      .mockResolvedValueOnce(reply(session('B')))
+      .mockResolvedValueOnce(new Response('%PDF-1.4', { headers: { 'Content-Type': 'application/pdf' } }))
+
+    const pdf = await store.requestPdf('/avaliacoes/12/relatorio.pdf')
+    expect(pdf.type).toBe('application/pdf')
+    expect(pdf.size).toBe(8)
+    expect(fetchMock.mock.calls[3]).toEqual(['/api/avaliacoes/12/relatorio.pdf', expect.objectContaining({
+      cache: 'no-store', headers: { Accept: 'application/pdf', Authorization: 'Bearer access-B' },
+    })])
+  })
+  it('não baixa JSON nem um PDF vazio como relatório', async () => {
+    fetchMock.mockResolvedValueOnce(reply(session()))
+    const store = createSessionStore()
+    await store.login('teste@example.test', 'senha')
+    fetchMock.mockResolvedValueOnce(reply({ mensagem: 'Não é PDF' }))
+      .mockResolvedValueOnce(new Response(null, { headers: { 'Content-Type': 'application/pdf' } }))
+    await expect(store.requestPdf('/avaliacoes/12/relatorio.pdf')).rejects.toHaveProperty('code', 'RESPOSTA_INVALIDA')
+    await expect(store.requestPdf('/avaliacoes/12/relatorio.pdf')).rejects.toHaveProperty('code', 'RESPOSTA_INVALIDA')
+  })
   it('segundo 401 encerra sessão sem loop de tentativas', async () => {
     fetchMock.mockResolvedValueOnce(reply(session()))
     const store = createSessionStore()
