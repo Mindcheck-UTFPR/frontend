@@ -15,7 +15,7 @@ export function PerfilPagina() {
   if (!user) return <p role="status">Carregando perfil…</p>
   return <section className="profile-page">
     <header className="profile-heading"><Link to="/home" aria-label="Voltar ao início">←</Link><h1>Perfil</h1></header>
-    <div className="profile-identity"><Avatar nome={user.nome}/><h2>{user.nome}</h2><p>{user.email}</p></div>
+    <div className="profile-identity"><Avatar nome={user.nome}/><h2>{user.nome}</h2><p>{user.email}</p><p>{user.papel === 'admin' ? 'Administrador' : 'Estudante'}</p></div>
     <dl className="profile-data"><div><dt>Nome completo</dt><dd>{user.nome}</dd></div><div><dt>E-mail</dt><dd>{user.email}</dd></div></dl>
     {user.papel === 'admin' && <Link className="button button--subtle" to="/dashboard/admin">Painel administrativo</Link>}
     <Link className="button button--subtle" to="/profile/edit">Editar dados</Link>
