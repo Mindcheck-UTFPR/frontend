@@ -60,6 +60,38 @@ it('salva o rascunho e não oferece exclusão', async () => {
   }))
 })
 
+it('só permite publicar depois de salvar as alterações do rascunho', async () => {
+  const perguntas = [{ id: 11, texto: 'Texto anterior', tipo: 'aberta' as const, ordem: 1, obrigatoria: true, opcoes: [] }]
+  const anterior = { ...base, versoes: [{ ...base.versoes[0], perguntas }] }
+  const atual = { ...base, versoes: [{ ...base.versoes[0], perguntas: [{ ...perguntas[0], texto: 'Texto atualizado' }] }] }
+  const publicada = {
+    ...atual, versoes: [{ ...atual.versoes[0], ativa: true, publicadaEm: '2026-12-01T00:00:00.000Z' }],
+  }
+  const servico: ServicoQuestionarioAdmin = {
+    criar: vi.fn(),
+    detalhar: vi.fn().mockResolvedValue({ questionario: anterior }),
+    salvar: vi.fn().mockResolvedValue({ questionario: atual }),
+    publicar: vi.fn().mockResolvedValue({ questionario: publicada }),
+    novaVersao: vi.fn(),
+  }
+
+  abrir(servico, '/dashboard/admin/questionarios/3')
+  const enunciado = await screen.findByLabelText('Enunciado')
+  const publicar = screen.getByRole('button', { name: 'Publicar' })
+  expect(publicar).toBeEnabled()
+  fireEvent.change(enunciado, { target: { value: 'Texto atualizado' } })
+  expect(publicar).toBeDisabled()
+  expect(screen.getByText('Salve as alterações do rascunho antes de publicar.')).toBeInTheDocument()
+  fireEvent.click(publicar)
+  expect(servico.publicar).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByRole('button', { name: 'Salvar rascunho' }))
+  expect(await screen.findByText('Rascunho salvo.')).toBeInTheDocument()
+  expect(publicar).toBeEnabled()
+  fireEvent.click(publicar)
+  expect(servico.publicar).toHaveBeenCalledExactlyOnceWith('3', '9')
+  expect(await screen.findByText('Versão publicada.')).toBeInTheDocument()
+})
+
 it('recusa editar versão publicada e cria outra', async () => {
   const publicada: QuestionarioAdmin = {
     ...base,

@@ -126,6 +126,8 @@ function Edicao({ id, servico }: { id: string; servico: ServicoQuestionarioAdmin
 
   const versao = questionario?.versoes.find((item) => item.id === versaoId)
   const imutavel = Boolean(versao?.publicadaEm)
+  const rascunhoAlterado = versao !== undefined
+    && JSON.stringify({ perguntas, faixas }) !== JSON.stringify(semIdentificadores(versao))
   const falha = (causa: unknown) => {
     setAviso('')
     setErro(causa instanceof Error ? causa.message : 'Não foi possível concluir.')
@@ -210,7 +212,8 @@ function Edicao({ id, servico }: { id: string; servico: ServicoQuestionarioAdmin
                 <Botao type="button" onClick={() => setFaixas([...faixas, { minimo: 0, maximo: 0, codigo: '', rotulo: '', textoOrientativo: '' }])}>Adicionar faixa</Botao>
               </fieldset>
               <Botao type="button" disabled={ocupado} onClick={() => void concluir(() => servico.salvar(id, String(versaoId), { perguntas, faixas }), 'Rascunho salvo.', () => versaoId ?? undefined)}>Salvar rascunho</Botao>
-              <Botao type="button" disabled={ocupado} onClick={() => void concluir(() => servico.publicar(id, String(versaoId)), 'Versão publicada.', () => versaoId ?? undefined)}>Publicar</Botao>
+              {rascunhoAlterado && <p role="status">Salve as alterações do rascunho antes de publicar.</p>}
+              <Botao type="button" disabled={ocupado || rascunhoAlterado} onClick={() => void concluir(() => servico.publicar(id, String(versaoId)), 'Versão publicada.', () => versaoId ?? undefined)}>Publicar</Botao>
             </form>
           )}
         </>
