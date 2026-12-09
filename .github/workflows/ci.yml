@@ -15,6 +15,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Testar rollback da release estática
+        run: bash deploy/test_rollback.sh
+
       - name: Configurar pnpm
         uses: pnpm/action-setup@v4
         with:
