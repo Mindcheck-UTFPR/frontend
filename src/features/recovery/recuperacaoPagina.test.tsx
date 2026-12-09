@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter, useLocation } from 'react-router-dom'
+import { MemoryRouter, Link, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { RecuperacaoPagina } from './recuperacaoPagina'
 import { ErroRecuperacao, type ServicoRecuperacao } from './servicoRecuperacao'
@@ -62,4 +62,18 @@ it('mantém o token do fragmento apenas em memória depois de limpar a URL', asy
   fireEvent.click(screen.getByRole('button', { name: 'Salvar nova senha' }))
   expect(await screen.findByText('Senha alterada', { exact: true })).toBeInTheDocument()
   expect(redefinir).toHaveBeenCalledWith({ token: 'token-fixture', senha: 'senha-ficticia' })
+})
+
+it('abre o link recebido mesmo na aba onde o pedido foi feito', async () => {
+  const solicitar = vi.fn().mockResolvedValue({ tentarNovamenteEm: 60 })
+  const redefinir = vi.fn().mockResolvedValue(undefined)
+  render(<MemoryRouter initialEntries={['/password-recovery']}>
+    <RecuperacaoPagina servico={{ solicitar, redefinir }} />
+    <Link to="/password-recovery#token=token-fixture">Abrir e-mail de teste</Link>
+  </MemoryRouter>)
+  fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'teste@example.test' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Enviar' }))
+  expect(await screen.findByRole('button', { name: 'Aguarde 60s' })).toBeDisabled()
+  fireEvent.click(screen.getByRole('link', { name: 'Abrir e-mail de teste' }))
+  expect(await screen.findByRole('button', { name: 'Salvar nova senha' })).toBeEnabled()
 })

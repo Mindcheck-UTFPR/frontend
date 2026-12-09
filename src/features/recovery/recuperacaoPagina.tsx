@@ -9,7 +9,8 @@ import './recuperacao.css'
 export function RecuperacaoPagina({ servico = servicoRecuperacao }: { servico?: ServicoRecuperacao }) {
   const { pathname, search, hash } = useLocation()
   const navegar = useNavigate()
-  const [token, setToken] = useState(() => new URLSearchParams(hash.slice(1)).get('token') ?? new URLSearchParams(search).get('token') ?? '')
+  const tokenUrl = new URLSearchParams(hash.slice(1)).get('token') ?? new URLSearchParams(search).get('token') ?? ''
+  const [token, setToken] = useState(tokenUrl)
   const [email, setEmail] = useState('')
   const [erro, setErro] = useState('')
   const [campos, setCampos] = useState<Record<string,string>>({})
@@ -19,6 +20,15 @@ export function RecuperacaoPagina({ servico = servicoRecuperacao }: { servico?: 
   const [linkInvalido, setLinkInvalido] = useState(false)
   const [espera, setEspera] = useState(0)
   const pendente = useRef(false)
+  if (tokenUrl && tokenUrl !== token) {
+    setToken(tokenUrl)
+    setEnviado(false)
+    setConcluido(false)
+    setLinkInvalido(false)
+    setEspera(0)
+    setErro('')
+    setCampos({})
+  }
   useEffect(() => {
     const query = new URLSearchParams(search)
     const fragmento = new URLSearchParams(hash.slice(1))
