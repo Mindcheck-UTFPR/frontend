@@ -53,6 +53,7 @@ export const servicoQuestionarioAdmin: ServicoQuestionarioAdmin = {
 
 export function semIdentificadores(versao: VersaoAdmin): RascunhoEdicao {
   return {
+    ...(versao.dimensoes?.length ? { dimensoes: versao.dimensoes } : {}),
     perguntas: versao.perguntas.map((pergunta) => ({
       texto: pergunta.texto,
       tipo: pergunta.tipo,

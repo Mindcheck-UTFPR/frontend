@@ -61,9 +61,16 @@ it('salva o rascunho e não oferece exclusão', async () => {
 })
 
 it('só permite publicar depois de salvar as alterações do rascunho', async () => {
-  const perguntas = [{ id: 11, texto: 'Texto anterior', tipo: 'aberta' as const, ordem: 1, obrigatoria: true, opcoes: [] }]
-  const anterior = { ...base, versoes: [{ ...base.versoes[0], perguntas }] }
-  const atual = { ...base, versoes: [{ ...base.versoes[0], perguntas: [{ ...perguntas[0], texto: 'Texto atualizado' }] }] }
+  const dimensoes = [{ codigo: 'rotina', nome: 'Rotina', ordem: 1, faixas: [
+    { minimo: 0, maximo: 1, codigo: 'exemplo', rotulo: 'Exemplo', textoOrientativo: 'Faixa de teste.' },
+  ] }]
+  const perguntas = [{
+    id: 11, texto: 'Texto anterior', tipo: 'escala' as const, ordem: 1, obrigatoria: true, dimensaoCodigo: 'rotina',
+    opcoes: [{ id: 21, texto: 'Nunca', ordem: 1, valorNumerico: 0 }, { id: 22, texto: 'Sempre', ordem: 2, valorNumerico: 1 }],
+  }]
+  const versao = { ...base.versoes[0], dimensoes, perguntas }
+  const anterior = { ...base, versoes: [versao] }
+  const atual = { ...base, versoes: [{ ...versao, perguntas: [{ ...perguntas[0], texto: 'Texto atualizado' }] }] }
   const publicada = {
     ...atual, versoes: [{ ...atual.versoes[0], ativa: true, publicadaEm: '2026-12-01T00:00:00.000Z' }],
   }
@@ -85,6 +92,10 @@ it('só permite publicar depois de salvar as alterações do rascunho', async ()
   fireEvent.click(publicar)
   expect(servico.publicar).not.toHaveBeenCalled()
   fireEvent.click(screen.getByRole('button', { name: 'Salvar rascunho' }))
+  expect(servico.salvar).toHaveBeenCalledExactlyOnceWith('3', '9', expect.objectContaining({
+    dimensoes,
+    perguntas: [expect.objectContaining({ texto: 'Texto atualizado', dimensaoCodigo: 'rotina' })],
+  }))
   expect(await screen.findByText('Rascunho salvo.')).toBeInTheDocument()
   expect(publicar).toBeEnabled()
   fireEvent.click(publicar)
