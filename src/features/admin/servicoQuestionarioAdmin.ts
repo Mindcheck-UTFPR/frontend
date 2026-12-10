@@ -2,8 +2,10 @@ import { sessionStore } from '../auth/session'
 
 export type TipoPergunta = 'escala' | 'polar' | 'escolha_unica' | 'aberta'
 export type OpcaoEdicao = { texto: string; valorNumerico: number; ordem: number }
-export type PerguntaEdicao = { texto: string; tipo: TipoPergunta; ordem: number; obrigatoria: boolean; opcoes: OpcaoEdicao[] }
+export type PerguntaEdicao = { texto: string; tipo: TipoPergunta; ordem: number; obrigatoria: boolean; dimensaoCodigo?: string | null; opcoes: OpcaoEdicao[] }
 export type FaixaEdicao = { minimo: number; maximo: number; codigo: string; rotulo: string; textoOrientativo: string }
+export type DimensaoEdicao = { codigo: string; nome: string; ordem: number; faixas: FaixaEdicao[] }
+export type RascunhoEdicao = { perguntas: PerguntaEdicao[]; faixas: FaixaEdicao[]; dimensoes?: DimensaoEdicao[] }
 export type VersaoAdmin = {
   id: number
   versao: string
@@ -12,6 +14,7 @@ export type VersaoAdmin = {
   periodoReaplicacaoDias: number
   perguntas: (PerguntaEdicao & { id: number; opcoes: (OpcaoEdicao & { id: number })[] })[]
   faixas: (FaixaEdicao & { id: number })[]
+  dimensoes?: DimensaoEdicao[]
 }
 export type QuestionarioAdmin = {
   id: number
@@ -31,7 +34,7 @@ export type NovoQuestionario = {
 export interface ServicoQuestionarioAdmin {
   criar(dados: NovoQuestionario): Promise<{ questionario: QuestionarioAdmin }>
   detalhar(id: string): Promise<{ questionario: QuestionarioAdmin }>
-  salvar(questionarioId: string, versaoId: string, corpo: { perguntas: PerguntaEdicao[]; faixas: FaixaEdicao[] }): Promise<{ questionario: QuestionarioAdmin }>
+  salvar(questionarioId: string, versaoId: string, corpo: RascunhoEdicao): Promise<{ questionario: QuestionarioAdmin }>
   publicar(questionarioId: string, versaoId: string): Promise<{ questionario: QuestionarioAdmin }>
   novaVersao(questionarioId: string, versao: string): Promise<{ questionario: QuestionarioAdmin }>
 }
@@ -48,13 +51,14 @@ export const servicoQuestionarioAdmin: ServicoQuestionarioAdmin = {
   novaVersao: (questionarioId, versao) => enviar(`/admin/questionarios/${encodeURIComponent(questionarioId)}/versoes`, 'POST', { versao }),
 }
 
-export function semIdentificadores(versao: VersaoAdmin): { perguntas: PerguntaEdicao[]; faixas: FaixaEdicao[] } {
+export function semIdentificadores(versao: VersaoAdmin): RascunhoEdicao {
   return {
     perguntas: versao.perguntas.map((pergunta) => ({
       texto: pergunta.texto,
       tipo: pergunta.tipo,
       ordem: pergunta.ordem,
       obrigatoria: pergunta.obrigatoria,
+      ...(pergunta.dimensaoCodigo ? { dimensaoCodigo: pergunta.dimensaoCodigo } : {}),
       opcoes: pergunta.tipo === 'aberta' ? [] : pergunta.opcoes.map((opcao) => ({ texto: opcao.texto, valorNumerico: opcao.valorNumerico, ordem: opcao.ordem })),
     })),
     faixas: versao.faixas.map((faixa) => ({ minimo: faixa.minimo, maximo: faixa.maximo, codigo: faixa.codigo, rotulo: faixa.rotulo, textoOrientativo: faixa.textoOrientativo })),
