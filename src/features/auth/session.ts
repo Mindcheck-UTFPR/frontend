@@ -111,7 +111,11 @@ export function createSessionStore() {
       })
     return restoreFlight
   }
-  const request = async <T>(path: string, init: RequestInit = {}): Promise<T> => {
+  const request = async <T>(
+    path: string,
+    init: RequestInit = {},
+    formato: 'json' | 'pdf' = 'json',
+  ): Promise<T> => {
     const epoch = generation
     const sentAccess = access
     const attempt = async () => {
@@ -120,7 +124,7 @@ export function createSessionStore() {
       const data = await http<T>(path, {
         ...init,
         headers: { ...init.headers, Authorization: `Bearer ${access ?? ''}` },
-      })
+      }, formato)
       if (epoch !== generation)
         throw new ApiError(409, 'SESSAO_SUBSTITUIDA', 'A sessão foi alterada.')
       return data
@@ -172,6 +176,7 @@ export function createSessionStore() {
     },
     restore,
     request,
+    requestPdf: (path: string) => request<Blob>(path, { headers: { Accept: 'application/pdf' } }, 'pdf'),
     verify,
     login: async (email: string, senha: string) => {
       const epoch = ++generation
@@ -192,8 +197,8 @@ export function createSessionStore() {
         })
       clear('Você saiu da sua conta.')
     },
-    forget: () =>
-      clear('Sessão removida deste dispositivo. A revogação no servidor não foi confirmada.'),
+    forget: (mensagem = 'Sessão removida deste dispositivo. A revogação no servidor não foi confirmada.') =>
+      clear(mensagem),
   }
 }
 

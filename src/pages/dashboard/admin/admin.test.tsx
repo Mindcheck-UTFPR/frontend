@@ -2,9 +2,14 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+vi.mock('../../../features/auth/session', () => ({
+  sessionStore: { request: vi.fn() },
+}))
+
 import { LayoutPrivado } from '../../../componentes/modelos/layoutPrivado'
 import { RotaAdministrativa } from '../../../routes/rotaAdministrativa'
 import { RotaPrivada } from '../../../routes/rotaPrivada'
+import { sessionStore } from '../../../features/auth/session'
 import { AuditoriaAdmin } from './auditoriaAdmin'
 import { InicioAdmin } from './inicioAdmin'
 import { QuestionariosAdmin } from './questionariosAdmin'
@@ -69,7 +74,9 @@ describe('Páginas administrativas MIND-82', () => {
     expect(screen.getByRole('heading', { name: 'Questionários' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Usuários autorizados' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Auditoria' })).toBeInTheDocument()
-    expect(screen.getAllByText('Em breve')).toHaveLength(3)
+    expect(screen.getAllByRole('link', { name: /Abrir / })).toHaveLength(3)
+    expect(screen.getByRole('link', { name: 'Ir para o perfil' })).toHaveAttribute('href', '/profile')
+    expect(screen.queryByText('Em breve')).not.toBeInTheDocument()
   })
 
   it('usuário não autenticado é redirecionado', () => {
@@ -92,16 +99,28 @@ describe('Páginas administrativas MIND-82', () => {
     ['/dashboard/admin/questionarios', 'Questionários'],
     ['/dashboard/admin/usuarios', 'Usuários autorizados'],
     ['/dashboard/admin/auditoria', 'Auditoria'],
-  ] as const)('renderiza o placeholder em %s', (caminho, titulo) => {
+  ] as const)('lista vazia em %s', async (caminho, titulo) => {
     estadoSessao = {
       status: 'authenticated',
       user: { id: 1, nome: 'Conta Teste', email: 'teste@example.test', papel: 'admin' },
       message: '',
     }
+    vi.mocked(sessionStore.request).mockResolvedValue(
+      caminho.endsWith('usuarios') ? { usuarios: [] } : caminho.endsWith('auditoria') ? { registros: [] } : { questionarios: [] },
+    )
 
     renderPrivado(caminho)
 
-    expect(screen.getByRole('heading', { name: titulo })).toBeInTheDocument()
-    expect(screen.getByText('Em breve')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: titulo })).toBeInTheDocument()
+    expect(screen.queryByText('Em breve')).not.toBeInTheDocument()
+  })
+
+  it('mostra uma conta sem senha nem token', async () => {
+    estadoSessao = { status: 'authenticated', user: { id: 1, nome: 'Conta Teste', email: 'teste@example.test', papel: 'admin' }, message: '' }
+    vi.mocked(sessionStore.request).mockResolvedValue({ usuarios: [{ id: 2, nome: 'Ana', email: 'ana@example.test', papel: 'usuario' }] })
+    renderPrivado('/dashboard/admin/usuarios')
+    expect(await screen.findByRole('heading', { name: 'Ana' })).toBeInTheDocument()
+    expect(screen.getByText('ana@example.test')).toBeInTheDocument()
+    expect(screen.getByText('Estudante')).toBeInTheDocument()
   })
 })
