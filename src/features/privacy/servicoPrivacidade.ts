@@ -1,7 +1,10 @@
+import { sessionStore } from '../auth/session'
+
 export type PedidoPrivacidade = {
   protocolo: string
   estado: 'recebido' | 'processando' | 'pronto' | 'concluido' | 'falhou'
-  prazo?: string
+  prazo: string
+  resultado: string
 }
 export type EstadoPrivacidade = { exportacao: PedidoPrivacidade | null; exclusao: PedidoPrivacidade | null }
 export interface ServicoPrivacidade {
@@ -10,5 +13,12 @@ export interface ServicoPrivacidade {
   baixarExportacao(protocolo: string): Promise<Blob>
   solicitarExclusao(): Promise<PedidoPrivacidade>
 }
-const indisponivel = async (): Promise<never> => { throw new Error('Essa solicitação ainda não está disponível. Nenhum pedido foi enviado.') }
-export const servicoPrivacidade: ServicoPrivacidade = { consultar: indisponivel, solicitarExportacao: indisponivel, baixarExportacao: indisponivel, solicitarExclusao: indisponivel }
+export const servicoPrivacidade: ServicoPrivacidade = {
+  consultar: () => sessionStore.request<EstadoPrivacidade>('/privacidade'),
+  solicitarExportacao: () => sessionStore.request<PedidoPrivacidade>('/privacidade/exportacao', { method: 'POST' }),
+  async baixarExportacao(protocolo) {
+    const dados = await sessionStore.request<unknown>(`/privacidade/exportacao/${encodeURIComponent(protocolo)}`)
+    return new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' })
+  },
+  solicitarExclusao: () => sessionStore.request<PedidoPrivacidade>('/privacidade/exclusao', { method: 'POST', body: JSON.stringify({ confirmar: true }) }),
+}

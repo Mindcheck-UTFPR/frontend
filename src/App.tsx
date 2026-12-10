@@ -7,6 +7,7 @@ import { CheckinDiario } from './pages/checkin/checkinDiario'
 import { Painel } from './pages/dashboard/painel'
 import { ResultadoDetalhado } from './pages/dashboard/resultadoDetalhado'
 import { InicioAdmin } from './pages/dashboard/admin/inicioAdmin'
+import { EditorQuestionarioAdmin } from './pages/dashboard/admin/editorQuestionarioAdmin'
 import { QuestionariosAdmin } from './pages/dashboard/admin/questionariosAdmin'
 import { UsuariosAdmin } from './pages/dashboard/admin/usuariosAdmin'
 import { AuditoriaAdmin } from './pages/dashboard/admin/auditoriaAdmin'
@@ -105,6 +106,8 @@ export function App() {
             <Route element={<RotaAdministrativa />}>
             <Route path="/dashboard/admin" element={<InicioAdmin />} />
             <Route path="/dashboard/admin/questionarios" element={<QuestionariosAdmin />} />
+            <Route path="/dashboard/admin/questionarios/novo" element={<EditorQuestionarioAdmin />} />
+            <Route path="/dashboard/admin/questionarios/:questionarioId" element={<EditorQuestionarioAdmin />} />
             <Route path="/dashboard/admin/usuarios" element={<UsuariosAdmin />} />
             <Route path="/dashboard/admin/auditoria" element={<AuditoriaAdmin />} />
             </Route>

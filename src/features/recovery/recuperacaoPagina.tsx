@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { CampoFormulario } from '../../componentes/moleculas/campoFormulario'
 import { AvisoErro } from '../../componentes/moleculas/avisoErro'
 import { Botao } from '../../componentes/atomos/botao'
@@ -7,8 +7,10 @@ import { ErroRecuperacao, servicoRecuperacao, type ServicoRecuperacao } from './
 import './recuperacao.css'
 
 export function RecuperacaoPagina({ servico = servicoRecuperacao }: { servico?: ServicoRecuperacao }) {
-  const [params, setParams] = useSearchParams()
-  const [token, setToken] = useState(() => params.get('token') ?? '')
+  const { pathname, search, hash } = useLocation()
+  const navegar = useNavigate()
+  const tokenUrl = new URLSearchParams(hash.slice(1)).get('token') ?? new URLSearchParams(search).get('token') ?? ''
+  const [token, setToken] = useState(tokenUrl)
   const [email, setEmail] = useState('')
   const [erro, setErro] = useState('')
   const [campos, setCampos] = useState<Record<string,string>>({})
@@ -18,9 +20,23 @@ export function RecuperacaoPagina({ servico = servicoRecuperacao }: { servico?: 
   const [linkInvalido, setLinkInvalido] = useState(false)
   const [espera, setEspera] = useState(0)
   const pendente = useRef(false)
+  if (tokenUrl && tokenUrl !== token) {
+    setToken(tokenUrl)
+    setEnviado(false)
+    setConcluido(false)
+    setLinkInvalido(false)
+    setEspera(0)
+    setErro('')
+    setCampos({})
+  }
   useEffect(() => {
-    if (params.has('token')) { const p = new URLSearchParams(params); p.delete('token'); setParams(p, { replace:true }) }
-  }, [params,setParams])
+    const query = new URLSearchParams(search)
+    const fragmento = new URLSearchParams(hash.slice(1))
+    if (!query.has('token') && !fragmento.has('token')) return
+    query.delete('token')
+    fragmento.delete('token')
+    void navegar({ pathname, search: query.toString(), hash: fragmento.toString() }, { replace: true })
+  }, [hash, navegar, pathname, search])
   useEffect(() => {
     if (espera <= 0) return
     const timer = window.setTimeout(() => setEspera(v => Math.max(0,v - 1)), 1000)
@@ -55,7 +71,7 @@ export function RecuperacaoPagina({ servico = servicoRecuperacao }: { servico?: 
     {concluido ? <p role="status">Sua senha foi alterada. Entre novamente com a nova senha.</p> : <>
       <p className="recovery-description">{token ? 'Escolha uma senha para acessar sua conta.' : 'Insira o e-mail cadastrado na sua conta do MindCheck para recuperar sua senha.'}</p>
       <AvisoErro message={erro}/>
-      {enviado && <p className="success-notice" role="status">Se houver uma conta para esse e-mail, você receberá as instruções para recuperar o acesso.</p>}
+      {enviado && <p className="success-notice" role="status">Se o endereço estiver cadastrado, enviaremos um link para redefinir sua senha.</p>}
       {!linkInvalido && <form onSubmit={enviar} noValidate aria-busy={ocupado}><fieldset disabled={ocupado || espera > 0}>
         {token ? <>
           <CampoFormulario id="rec-senha" name="senha" label="Nova senha" type="password" autoComplete="new-password" required minLength={8} maxLength={128} placeholder="Mínimo de 8 caracteres" error={campos.senha}/>
@@ -64,7 +80,6 @@ export function RecuperacaoPagina({ servico = servicoRecuperacao }: { servico?: 
         <Botao type="submit">{ocupado ? 'Aguarde…' : espera > 0 ? `Aguarde ${espera}s` : token ? 'Salvar nova senha' : enviado ? 'Reenviar' : 'Enviar'}</Botao>
       </fieldset></form>}
       {linkInvalido && <Botao onClick={() => { setToken(''); setLinkInvalido(false); setErro('') }}>Solicitar novo link</Botao>}
-      {!token && <p className="recovery-help">O e-mail pode levar alguns minutos para chegar.<br/>Confira também a caixa de spam.</p>}
     </>}
     <Link className="recovery-login" to="/login">Voltar ao login</Link>
   </section>
