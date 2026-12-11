@@ -97,6 +97,6 @@ it('mantém a resposta marcada ao avançar e voltar', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Avançar' }))
   expect(await screen.findByText('Segunda pergunta')).toBeInTheDocument()
 
-  fireEvent.click(screen.getByRole('button', { name: 'Voltar', exact: true }))
+  fireEvent.click(screen.getByRole('button', { name: /^Voltar$/ }))
   expect(await screen.findByRole('radio', { name: 'Alternativa de teste' })).toBeChecked()
 })
