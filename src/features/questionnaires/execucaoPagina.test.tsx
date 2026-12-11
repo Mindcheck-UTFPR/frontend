@@ -15,11 +15,26 @@ function Destino() {
   return <p>{local.pathname + local.search}</p>
 }
 
-function abrir(modo: 'answer' | 'review', respondida = false) {
+function abrir(
+  modo: 'answer' | 'review',
+  respondida = false,
+  perguntasExtras: Execucao['perguntas'] = [],
+) {
   const dados: Execucao = {
-    id: 'q1', avaliacaoId: 'a1', versaoId: 'v1', nome: 'Questionário sintético',
-    perguntas: [{ id: 'p1', tipo: 'escolha_unica', texto: 'Escolha de teste', obrigatoria: true,
-      opcoes: [{ id: 'o1', texto: 'Alternativa de teste' }] }],
+    id: 'q1',
+    avaliacaoId: 'a1',
+    versaoId: 'v1',
+    nome: 'Questionário sintético',
+    perguntas: [
+      {
+        id: 'p1',
+        tipo: 'escolha_unica',
+        texto: 'Escolha de teste',
+        obrigatoria: true,
+        opcoes: [{ id: 'o1', texto: 'Alternativa de teste' }],
+      },
+      ...perguntasExtras,
+    ],
     respostas: respondida ? { p1: 'o1' } : {},
   }
   const api = {
@@ -66,4 +81,22 @@ it('preserva a revisão após falha e abre o resultado devolvido na segunda tent
   expect(await screen.findByText('/questionnaires/q1/result?resultado=r1')).toBeVisible()
   const envio = { avaliacaoId: 'a1', versaoId: 'v1', respostas: { p1: 'o1' } }
   expect(api.concluir.mock.calls).toEqual([[envio], [envio]])
+})
+it('mantém a resposta marcada ao avançar e voltar', async () => {
+  abrir('answer', false, [
+    {
+      id: 'p2',
+      tipo: 'escolha_unica',
+      texto: 'Segunda pergunta',
+      obrigatoria: true,
+      opcoes: [{ id: 'o2', texto: 'Segunda alternativa' }],
+    },
+  ])
+
+  fireEvent.click(await screen.findByRole('radio', { name: 'Alternativa de teste' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Avançar' }))
+  expect(await screen.findByText('Segunda pergunta')).toBeInTheDocument()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Voltar', exact: true }))
+  expect(await screen.findByRole('radio', { name: 'Alternativa de teste' })).toBeChecked()
 })

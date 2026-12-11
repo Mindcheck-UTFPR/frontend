@@ -39,3 +39,15 @@ it('distingue ausência de registros em um filtro', async () => {
   expect(await screen.findByRole('heading', {name:'Nenhum registro nesse período'})).toBeInTheDocument()
   expect(screen.getByRole('button', {name:'Próxima'})).toBeDisabled()
 })
+it('oferece edição no detalhe quando o registro pode ser editado', async () => {
+  abrir(
+    {
+      listar: vi.fn(),
+      detalhar: async () => ({ ...registro, podeEditar: true }),
+    },
+    '/history/check-ins/1',
+  )
+
+  const editar = await screen.findByRole('link', { name: 'Editar check-in de hoje' })
+  expect(editar).toHaveAttribute('href', '/check-in')
+})
