@@ -1,5 +1,5 @@
 .dashboard-page .dashboard-period {
-  grid-template-columns: minmax(0,1fr) minmax(96px,120px);
+  grid-template-columns: minmax(0,1fr) clamp(88px,27%,120px);
   align-items: end;
   gap: 8px;
   padding: 0;
