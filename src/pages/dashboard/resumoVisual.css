@@ -1,0 +1,22 @@
+.dashboard-resumo-visual h2 { margin:0; font-size:18px; line-height:26px; }
+.dashboard-resumo-visual > section { margin-top:16px; }
+.dashboard-resumo-visual > section + section { border-top:1px solid #d9d9e0; padding-top:16px; }
+.dashboard-resumo-visual > section header { display:flex; align-items:baseline; justify-content:space-between; gap:6px; margin:0 0 8px; }
+.dashboard-resumo-visual h3 { font-size:14px; line-height:20px; }
+.dashboard-resumo-visual > section header span, .dashboard-resumo-visual p { margin:0; color:#60646c; font-size:12px; line-height:16px; }
+.dashboard-resumo-visual__rolagem { overflow-x:auto; }
+.dashboard-resumo-visual__dias { min-width:calc(var(--dias) * 7px); display:grid; grid-template-columns:repeat(var(--dias),minmax(0,1fr)); gap:2px; }
+.dashboard-resumo-visual__dias > div { position:relative; padding-bottom:18px; }
+.dashboard-resumo-visual__dias small { position:absolute; bottom:1px; left:0; color:#60646c; font-size:9px; white-space:nowrap; }
+.dashboard-resumo-visual__dias > div:last-child small { left:auto; right:0; }
+.dashboard-humor-barra { width:100%; height:24px; display:block; border-radius:3px; }
+.dashboard-humor-barra:not([class*="humor--"]) { background:#ededf0; }
+.dashboard-sono-barra { height:72px; display:flex; align-items:flex-end; border-bottom:1px solid #d9d9e0; }
+.dashboard-sono-barra > span { width:100%; border-radius:2px 2px 0 0; background:#1764ff; animation:resumo-barras .35s ease-out; transform-origin:bottom; }
+.dashboard-sono-barra > .dashboard-sono-barra--curta { background:#adc4ff; }
+.dashboard-resumo-visual__rotina { position:relative; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.dashboard-resumo-visual__rotina .question-progress { margin:6px 0 0; }
+.dashboard-resumo-visual__rotina progress::-webkit-progress-value { background:#207953; }
+.dashboard-resumo-visual__rotina progress::-moz-progress-bar { background:#207953; }
+@keyframes resumo-barras { from { transform:scaleY(0); } }
+@media (prefers-reduced-motion:reduce) { .dashboard-sono-barra > span { animation:none; } }

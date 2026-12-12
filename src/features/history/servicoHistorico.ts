@@ -4,14 +4,14 @@ export type RegistroCheckin = {
   sonoHoras: number | null; estudou: boolean | null; atividadeFisica: boolean | null
   observacoes: string; podeEditar: boolean
 }
-export type FiltrosCheckin = { inicio: string; fim: string; humor: string; pagina: number }
+export type FiltrosCheckin = { inicio: string; fim: string; humor: string; pagina: number; limite?: number }
 export interface ServicoHistorico {
   listar(filtros: FiltrosCheckin): Promise<{ registros: RegistroCheckin[]; temProxima: boolean }>
   detalhar(id: string): Promise<RegistroCheckin>
 }
 export const servicoHistorico: ServicoHistorico = {
   async listar(filtros) {
-    const params = new URLSearchParams({ pagina: String(filtros.pagina), limite: '10' })
+    const params = new URLSearchParams({ pagina: String(filtros.pagina), limite: String(filtros.limite ?? 10) })
     if (filtros.inicio) params.set('dataInicio', filtros.inicio)
     if (filtros.fim) params.set('dataFim', filtros.fim)
     if (filtros.humor) params.set('humor', filtros.humor)

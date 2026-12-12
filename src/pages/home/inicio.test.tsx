@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { Inicio } from './inicio'
+import { sessionStore } from '../../features/auth/session'
 import { servicoHistorico } from '../../features/history/servicoHistorico'
 import { diasDaSemana } from '../../features/home/telaInicialServico'
 import type { ServicoTelaInicial } from '../../features/home/telaInicialServico'
@@ -20,10 +21,16 @@ vi.mock('../../features/auth/use-session', () => ({
 }))
 
 vi.mock('../../features/history/servicoHistorico', () => ({ servicoHistorico: { listar: vi.fn() } }))
+vi.mock('../../features/auth/session', () => ({ sessionStore: { request: vi.fn() } }))
 
 beforeEach(() => {
   sessao.user = { id: 1, nome: 'Ana', email: 'ana@example.test', papel: 'usuario' }
-  vi.mocked(servicoHistorico.listar).mockResolvedValue({ registros: [], temProxima: false })
+  vi.mocked(servicoHistorico.listar).mockResolvedValue({
+    registros: [{ id: '1', data: '2000-01-01', humor: 'neutro', sonoHoras: null, estudou: null,
+      atividadeFisica: null, observacoes: '', podeEditar: false }],
+    temProxima: false,
+  })
+  vi.mocked(sessionStore.request).mockResolvedValue({ questionarios: [] })
   window.sessionStorage.clear()
 })
 
@@ -90,8 +97,15 @@ describe('Tela inicial MIND-123', () => {
   it('não mostra sequência fictícia nem persiste o humor no navegador', async () => {
     render(<MemoryRouter><Inicio /></MemoryRouter>)
     await screen.findByRole('list', { name: /Resumo semanal/i })
-    expect(screen.queryByLabelText(/check-ins consecutivos/)).not.toBeInTheDocument()
+    expect(screen.getByLabelText('0 check-ins consecutivos')).toHaveTextContent('0 dias')
     expect(sessionStorage.getItem('mindcheck:home:weekly-fixture')).toBeNull()
+  })
+
+  it('mostra a ação de primeiro check-in quando a API confirma que não há registros', async () => {
+    vi.mocked(servicoHistorico.listar).mockResolvedValue({ registros: [], temProxima: false })
+    render(<MemoryRouter><Inicio /></MemoryRouter>)
+    expect(await screen.findByRole('link', { name: 'Fazer check-in' })).toHaveAttribute('href', '/check-in/registrar')
+    expect(await screen.findByText('Você ainda não iniciou um questionário.')).toBeInTheDocument()
   })
 
   it('mantém os atalhos e trata falha da API sem rejeição não capturada', async () => {

@@ -1,14 +1,25 @@
 import { sessionStore } from '../auth/session'
 import type { Execucao, EnvioRespostas, Pergunta, ServicoExecucao } from './servicoExecucao'
 
+export type EscalaPontuacao = { minimo: number; maximo: number }
 export type AvaliacaoApi = {
   id: number; questionarioId: number; versaoId: number; revisao: number; concluidaEm: string | null
   questionarioNome?: string; criadoEm: string
   respostas: { perguntaId: number; opcaoId: number | null; texto: string | null }[]
   versao?: { id: number; numero: string; perguntas: { id: number; texto: string; tipo: Pergunta['tipo']; obrigatoria: boolean; opcoes: { id: number; texto: string }[] }[] }
-  resultado: { pontuacao: number; faixa: { rotulo: string; textoOrientativo: string } } | null
+  resultado: {
+    pontuacao: number
+    escala?: EscalaPontuacao
+    faixa: { rotulo: string; textoOrientativo: string }
+    dimensoes?: { codigo: string; nome: string; pontuacao: number; escala?: EscalaPontuacao; faixa: { rotulo: string; textoOrientativo: string } }[]
+  } | null
 }
-export type ItemCatalogo = { id: number; nome: string; descricao: string | null; podeResponder: boolean; disponivelEm: string | null; rascunhoId: number | null; versaoId: number }
+export type ItemCatalogo = {
+  id: number; nome: string; descricao: string | null; podeResponder: boolean; disponivelEm: string | null
+  rascunhoId: number | null
+  versao?: { totalPerguntas?: number }
+  progresso?: { respondidas: number; total: number } | null
+}
 const contextos = new Map<string, { revisao: number; versaoId: string; tipos: Record<string, Pergunta['tipo']> }>()
 const chave = (id: string) => `${sessionStore.getSnapshot().user?.id}:${id}`
 sessionStore.subscribe(() => { if (!sessionStore.getSnapshot().user) contextos.clear() })

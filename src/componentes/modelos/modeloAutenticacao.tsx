@@ -13,14 +13,10 @@ export function ModeloAutenticacao({
 }) {
   return (
     <section className="auth-shell" aria-labelledby="auth-title">
-      {backTo && <div className="auth-shell__top"><Link className="auth-shell__back" to={backTo} aria-label="Voltar">←</Link></div>}
+      {backTo && <div className="auth-shell__top"><Link className="auth-shell__back" to={backTo} aria-label="Voltar"><img src="/assets/figma/resultado-voltar.svg" alt="" width="24" height="24" /></Link></div>}
       <h1 id="auth-title">{title}</h1>
       {description && <p className="auth-shell__description">{description}</p>}
       {children}
-      <p className="auth-shell__disclaimer">
-        Uma ferramenta acadêmica de autoconhecimento. Não substitui avaliação profissional nem
-        fornece diagnóstico.
-      </p>
     </section>
   )
 }
