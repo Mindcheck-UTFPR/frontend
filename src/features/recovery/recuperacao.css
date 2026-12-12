@@ -5,3 +5,7 @@
 .recovery-page .button { width: 100%; border-radius: 12px; min-height: 48px; margin-top: 6px; }
 .recovery-help { text-align: center; font-size: 14px; line-height: 20px; color: #60646c; margin: 24px 0; }
 .recovery-login { color: #1554d6; text-decoration: underline; text-align: center; margin-top: auto; padding-top: 32px; min-height: 44px; font-size: 14px; }
+.recovery-help strong { display:block; color:#1c2024; font-size:18px; line-height:26px; }
+.recovery-help p { margin:4px 0 0; }
+.recovery-page .form-field input:disabled { color:#60646c; background:#f0f0f3; }
+.recovery-back { margin-inline-start:0; }

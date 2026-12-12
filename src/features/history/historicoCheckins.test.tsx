@@ -37,5 +37,13 @@ it('mantém período ao abrir/voltar do detalhe e ao trocar página', async () =
 it('distingue ausência de registros em um filtro', async () => {
   abrir({ listar:async () => ({registros:[],temProxima:false}), detalhar:vi.fn() }, '/history/check-ins?humor=bom')
   expect(await screen.findByRole('heading', {name:'Nenhum registro nesse período'})).toBeInTheDocument()
-  expect(screen.getByRole('button', {name:'Próxima'})).toBeDisabled()
+  expect(screen.queryByRole('navigation', {name:'Paginação'})).not.toBeInTheDocument()
+})
+
+it('mantém a lista ao reaplicar os mesmos filtros', async () => {
+  abrir({ listar: async () => ({ registros: [registro], temProxima: false }), detalhar: vi.fn() }, '/history/check-ins?humor=bom')
+  await screen.findByRole('link', { name: 'Detalhes de 10/11/2026' })
+  fireEvent.click(screen.getByRole('button', { name: 'Aplicar filtros' }))
+  expect(screen.getByRole('link', { name: 'Detalhes de 10/11/2026' })).toBeInTheDocument()
+  expect(screen.queryByText('Carregando seus registros…')).not.toBeInTheDocument()
 })

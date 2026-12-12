@@ -8,7 +8,7 @@ type Versao = { id: number; versao: string; ativa: boolean; publicadaEm: string 
 type Resposta = { questionarios: { id: number; nome: string; ativo: boolean; versoes: Versao[] }[] }
 
 export function QuestionariosAdmin() {
-  const { dados, erro } = useConsulta<Resposta>('/admin/questionarios')
+  const { dados, erro, tentarNovamente } = useConsulta<Resposta>('/admin/questionarios')
   return (
     <section className="admin-page">
       <CabecalhoAdmin voltar={{ caminho: '/dashboard/admin', rotulo: '← Voltar ao painel' }}>
@@ -18,7 +18,7 @@ export function QuestionariosAdmin() {
       </CabecalhoAdmin>
       <div className="admin-page__lista">
       <Link className="button" to="/dashboard/admin/questionarios/novo">Novo questionário</Link>
-      {erro ? <EstadoErro mensagem={erro} /> : !dados ? <p role="status">Carregando questionários…</p> : dados.questionarios.length === 0 ? <EstadoVazio titulo="Nenhum questionário cadastrado" mensagem="Crie um rascunho e publique quando a estrutura estiver completa." /> : dados.questionarios.map((item) => (
+      {erro ? <EstadoErro mensagem={erro} tentarNovamente={tentarNovamente} /> : !dados ? <p role="status">Carregando questionários…</p> : dados.questionarios.length === 0 ? <EstadoVazio titulo="Nenhum questionário cadastrado" mensagem="Crie um rascunho e publique quando a estrutura estiver completa." /> : dados.questionarios.map((item) => (
         <article className="admin-instrumento" key={item.id}>
           <div className="admin-instrumento__topo">
             <h2>{item.nome}</h2>

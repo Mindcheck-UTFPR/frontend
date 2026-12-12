@@ -27,3 +27,8 @@
 .history-summary div { background: white; border: 1px solid #d9d9e0; border-radius: 16px; padding: 12px; overflow-wrap: anywhere; }
 .history-summary dt { font-size: 12px; color: #60646c; margin-bottom: 12px; }.history-summary dd { font-size: 14px; font-weight: 600; margin: 0; }
 .history-note { background: white; border: 1px solid #d9d9e0; border-radius: 16px; padding: 16px; overflow-wrap: anywhere; margin: 24px 0; }.history-note h2 { font-size: 14px; margin: 0; }.history-note p { line-height: 24px; margin-bottom: 0; white-space: pre-wrap; }
+.history-page .history-callout--com-icone { display:flex; align-items:flex-start; gap:8px; }
+.history-page .history-callout--com-icone img { flex:none; }
+.history-empty-icon { background:#eaf1ff; }
+.history-empty-link { margin-top:12px; }
+.history-page .history-skeleton { margin-top:12px; }

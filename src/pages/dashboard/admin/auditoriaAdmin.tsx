@@ -6,7 +6,7 @@ import { useConsulta } from '../../../features/questionnaires/useConsulta'
 type Resposta = { registros: { administradorId: number; ocorridoEm: string; versaoId: number; operacao: string }[] }
 
 export function AuditoriaAdmin() {
-  const { dados, erro } = useConsulta<Resposta>('/admin/auditoria')
+  const { dados, erro, tentarNovamente } = useConsulta<Resposta>('/admin/auditoria')
   return (
     <section className="admin-page">
       <CabecalhoAdmin voltar={{ caminho: '/dashboard/admin', rotulo: '← Voltar ao painel' }}>
@@ -14,7 +14,7 @@ export function AuditoriaAdmin() {
         <h1>Auditoria</h1>
         <p className="admin-page__intro">Quem publicou uma versão e quando. Sem enunciado, resposta ou humor.</p>
       </CabecalhoAdmin>
-      {erro ? <EstadoErro mensagem={erro} /> : !dados ? <p role="status">Carregando publicações…</p> : dados.registros.length === 0 ? <EstadoVazio titulo="Nenhuma publicação registrada" mensagem="A auditoria mostra quem publicou uma versão e quando." /> : (
+      {erro ? <EstadoErro mensagem={erro} tentarNovamente={tentarNovamente} /> : !dados ? <p role="status">Carregando publicações…</p> : dados.registros.length === 0 ? <EstadoVazio titulo="Nenhuma publicação registrada" mensagem="A auditoria mostra quem publicou uma versão e quando." /> : (
         <ul className="admin-page__lista">
           {dados.registros.map((registro) => (
             <li className="admin-instrumento" key={`${registro.versaoId}-${registro.ocorridoEm}`}>

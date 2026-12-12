@@ -66,19 +66,26 @@ export function RecuperacaoPagina({ servico = servicoRecuperacao }: { servico?: 
     } finally { pendente.current = false; setOcupado(false) }
   }
   return <section className="recovery-page">
-    <Link to="/login" className="recovery-back" aria-label="Voltar ao login">←</Link>
+    <Link to="/login" className="recovery-back" aria-label="Voltar ao login"><img src="/assets/figma/resultado-voltar.svg" alt="" width="24" height="24" /></Link>
     <h1>{concluido ? 'Senha alterada' : token ? 'Crie uma nova senha' : 'Esqueceu sua senha?'}</h1>
     {concluido ? <p role="status">Sua senha foi alterada. Entre novamente com a nova senha.</p> : <>
       <p className="recovery-description">{token ? 'Escolha uma senha para acessar sua conta.' : 'Insira o e-mail cadastrado na sua conta do MindCheck para recuperar sua senha.'}</p>
       <AvisoErro message={erro}/>
-      {enviado && <p className="success-notice" role="status">Se o endereço estiver cadastrado, enviaremos um link para redefinir sua senha.</p>}
       {!linkInvalido && <form onSubmit={enviar} noValidate aria-busy={ocupado}><fieldset disabled={ocupado || espera > 0}>
         {token ? <>
           <CampoFormulario id="rec-senha" name="senha" label="Nova senha" type="password" autoComplete="new-password" required minLength={8} maxLength={128} placeholder="Mínimo de 8 caracteres" error={campos.senha}/>
           <CampoFormulario id="rec-confirmacao" name="confirmacao" label="Confirmar senha" type="password" autoComplete="new-password" required maxLength={128} placeholder="Repita a senha" error={campos.confirmacao}/>
         </> : <CampoFormulario id="rec-email" name="email" label="E-mail" type="email" autoComplete="email" required maxLength={255} placeholder="usuario@email.com" value={email} onChange={e => { setEmail(e.target.value); setEnviado(false) }} error={campos.email}/>}
-        <Botao type="submit">{ocupado ? 'Aguarde…' : espera > 0 ? `Aguarde ${espera}s` : token ? 'Salvar nova senha' : enviado ? 'Reenviar' : 'Enviar'}</Botao>
+        {enviado && <div className="auth-feedback auth-feedback--sucesso" role="status">
+          <img src="/assets/figma/recuperacao-sucesso.svg" alt="" width="24" height="24" />
+          <div><strong>Solicitação recebida</strong><p>Se houver uma conta com este e-mail, você receberá as instruções para recuperar sua senha.</p></div>
+        </div>}
+        <Botao type="submit">{ocupado ? 'Aguarde…' : token ? 'Salvar nova senha' : enviado && !espera ? 'Reenviar' : 'Enviar'}</Botao>
       </fieldset></form>}
+      {!token && !linkInvalido && <div className="recovery-help">
+        {espera > 0 && <strong>Reenviar em {String(Math.floor(espera / 60)).padStart(2, '0')}:{String(espera % 60).padStart(2, '0')}</strong>}
+        <p>O e-mail pode levar alguns minutos para chegar. Confira também a caixa de spam.{espera > 0 && ' Aguarde o contador para reenviar.'}</p>
+      </div>}
       {linkInvalido && <Botao onClick={() => { setToken(''); setLinkInvalido(false); setErro('') }}>Solicitar novo link</Botao>}
     </>}
     <Link className="recovery-login" to="/login">Voltar ao login</Link>

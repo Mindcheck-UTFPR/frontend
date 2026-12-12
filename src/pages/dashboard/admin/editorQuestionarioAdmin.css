@@ -1,0 +1,36 @@
+.admin-editor .admin-editor__form {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid #d9d9e0;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.admin-editor .admin-editor__rascunho {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.admin-editor label { font-weight: 600; }
+.admin-editor .form-field { margin: 0; min-width: 0; }
+.admin-editor input, .admin-editor .mc-select-trigger { width: 100%; min-width: 0; font-size: 16px; }
+.admin-editor__campos, .admin-editor .home-card { display: grid; gap: 12px; min-width: 0; }
+.admin-editor .home-card { margin: 0; }
+.admin-editor .home-card h2 { margin: 0; font-size: 18px; line-height: 26px; }
+.admin-editor .home-card .button { min-height: 44px; margin: 0; }
+.admin-editor__alternativa { display: grid; gap: 8px; min-width: 0; padding: 12px; border-radius: 12px; background: #f7f7f9; }
+.admin-editor__acoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #d9d9e0;
+  border-radius: 14px;
+  background: #fff;
+}
+.admin-editor__acoes p { grid-row: 2; grid-column: 1 / -1; margin: 0; color: #5b606a; font-size: 13px; }
+.admin-editor__acoes .button { padding-inline: 8px; }

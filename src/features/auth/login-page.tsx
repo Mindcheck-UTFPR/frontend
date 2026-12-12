@@ -3,7 +3,6 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ApiError } from '../../shared/api/http'
 import { Botao } from '../../componentes/atomos/botao'
 import { CampoFormulario } from '../../componentes/moleculas/campoFormulario'
-import { AvisoErro } from '../../componentes/moleculas/avisoErro'
 import { ModeloAutenticacao } from '../../componentes/modelos/modeloAutenticacao'
 import { sessionStore } from './session'
 import { useSession } from './use-session'
@@ -14,6 +13,7 @@ export default function LoginPage() {
   const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [credenciaisInvalidas, setCredenciaisInvalidas] = useState(false)
   const [fields, setFields] = useState<Record<string, string>>({})
   const pending = useRef(false)
   const from = location.state?.from
@@ -38,6 +38,7 @@ export default function LoginPage() {
     if (!senha) invalid.senha = 'Informe a senha.'
     setFields(invalid)
     setError('')
+    setCredenciaisInvalidas(false)
     if (Object.keys(invalid).length) {
       form.querySelector<HTMLInputElement>(`[name="${Object.keys(invalid)[0]}"]`)?.focus()
       return
@@ -49,7 +50,10 @@ export default function LoginPage() {
       navigate(target, { replace: true })
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Não foi possível entrar.')
-      if (cause instanceof ApiError) setFields(cause.fields)
+      if (cause instanceof ApiError) {
+        setFields(cause.fields)
+        setCredenciaisInvalidas(cause.status === 401)
+      }
     } finally {
       pending.current = false
       setBusy(false)
@@ -65,7 +69,6 @@ export default function LoginPage() {
       )}
       {session.message && <p role="status">{session.message}</p>}
       <form onSubmit={submit} noValidate aria-busy={busy}>
-        <AvisoErro message={error} />
         <fieldset disabled={busy}>
           <CampoFormulario
             id="login-email"
@@ -76,6 +79,7 @@ export default function LoginPage() {
             autoComplete="username"
             required
             maxLength={255}
+            aria-invalid={credenciaisInvalidas || Boolean(fields.email)}
             error={fields.email}
           />
           <CampoFormulario
@@ -87,11 +91,16 @@ export default function LoginPage() {
             autoComplete="current-password"
             required
             maxLength={128}
+            aria-invalid={credenciaisInvalidas || Boolean(fields.senha)}
             error={fields.senha}
           />
           <p className="login-recovery"><Link to="/password-recovery">Esqueci minha senha</Link></p>
-          <Botao type="submit">{busy ? 'Entrando…' : 'Entrar'}</Botao>
+          {error && <div className="auth-feedback auth-feedback--erro" role="alert">
+            <img src="/assets/figma/login-erro.svg" alt="" width="24" height="24" />
+            <div><strong>Não foi possível entrar</strong><p>{error}</p></div>
+          </div>}
         </fieldset>
+        <Botao className="auth-primary" type="submit" disabled={busy}>{busy ? 'Entrando…' : 'Entrar'}</Botao>
         <p className="auth-shell__links">
           Não tem uma conta? <Link to="/signup">Cadastre-se</Link>
         </p>

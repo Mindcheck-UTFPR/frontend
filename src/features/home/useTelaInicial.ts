@@ -63,6 +63,10 @@ export function useTelaInicial(servico: ServicoTelaInicial = servicoTelaInicial)
           status: 'ready',
           dados: {
             ...estadoAtual.dados,
+            primeiroUso: false,
+            sequenciaCheckins: diasAtualizados.some(dia => dia.atual && dia.data === detalhe.data)
+              && !estadoAtual.dados.diasSemana.some(dia => dia.atual && dia.humor) && estadoAtual.dados.sequenciaCheckins !== null
+              ? estadoAtual.dados.sequenciaCheckins + 1 : estadoAtual.dados.sequenciaCheckins,
             diasSemana: diasAtualizados,
           },
         }
