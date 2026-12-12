@@ -11,8 +11,7 @@
 .dashboard-page .dashboard-period > button { grid-column: 2; }
 .dashboard-page .dashboard-period > :nth-child(n+3) { grid-column: 1 / -1; }
 .dashboard-header > p { margin-top: 4px; }
-.dashboard-conteudo { grid-column:1/-1; min-width:0; }
-.dashboard-conteudo > * + * { margin-top:16px; }
+.dashboard-conteudo { grid-column:1/-1; min-width:0; display:grid; gap:16px; }
 .dashboard-page .dashboard-callout { display:flex; align-items:flex-start; gap:8px; color:#1554d6; background:#eaf1ff; border:0; box-shadow:none; }
 .dashboard-callout img { flex:none; }
 .dashboard-callout p { color:inherit; }
