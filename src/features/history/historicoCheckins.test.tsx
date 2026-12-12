@@ -47,3 +47,15 @@ it('mantém a lista ao reaplicar os mesmos filtros', async () => {
   expect(screen.getByRole('link', { name: 'Detalhes de 10/11/2026' })).toBeInTheDocument()
   expect(screen.queryByText('Carregando seus registros…')).not.toBeInTheDocument()
 })
+it('oferece edição no detalhe quando o registro pode ser editado', async () => {
+  abrir(
+    {
+      listar: vi.fn(),
+      detalhar: async () => ({ ...registro, podeEditar: true }),
+    },
+    '/history/check-ins/1',
+  )
+
+  const editar = await screen.findByRole('link', { name: 'Editar check-in de hoje' })
+  expect(editar).toHaveAttribute('href', '/check-in/editar')
+})
