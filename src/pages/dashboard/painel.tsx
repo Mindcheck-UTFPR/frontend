@@ -1,18 +1,35 @@
 import { useEffect, useState } from 'react'
 
-import { GraficoHumor } from '../../componentes/moleculas/graficoHumor'
-import { ListaFatores } from '../../componentes/moleculas/listaFatores'
 import { UltimoResultado } from '../../componentes/moleculas/ultimoResultado'
 import { SeletorData } from '../../componentes/moleculas/seletorData'
-import { EstadoVazio } from '../../componentes/moleculas/estadoVazio'
 import { EstadoErro } from '../../componentes/moleculas/estadoErro'
 import { EstadoCarregamento } from '../../componentes/moleculas/estadoCarregamento'
-import { fatoresDoResumo, rotulosHumorDashboard, servicoDashboard, type ResumoDashboard, type ServicoDashboard } from '../../features/dashboard/servicoDashboard'
+import { Selecao } from '../../componentes/atomos/selecao'
+import { EntradaSuave } from '../../componentes/modelos/experiencia'
+import { dataLocalHoje } from '../../features/checkin/servicoCheckin'
+import { rotulosHumorDashboard, servicoDashboard, type ResumoDashboard, type ServicoDashboard } from '../../features/dashboard/servicoDashboard'
+import { ResumoVisual } from './resumoVisual'
+import './painel.css'
+
+const formatadorMes = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+const formatarMes = (mes: string) => formatadorMes.format(new Date(`${mes}-01T12:00:00Z`))
+
+function opcoesPeriodo(mes: string) {
+  const [ano, numero] = mes.split('-').map(Number)
+  const meses = Array.from({ length: 12 }, (_, indice) => {
+    const valor = new Date(Date.UTC(ano, numero - 12 + indice, 1)).toISOString().slice(0, 7)
+    const nome = formatarMes(valor)
+    return { valor, rotulo: nome[0].toUpperCase() + nome.slice(1) }
+  })
+  return [...meses, { valor: 'personalizado', rotulo: 'Período personalizado' }]
+}
 
 export function Painel({ servico = servicoDashboard }: { servico?: ServicoDashboard } = {}) {
+  const mesAtual = dataLocalHoje().slice(0, 7)
+  const [mes, setMes] = useState(mesAtual)
   const [inicio, setInicio] = useState('')
   const [fim, setFim] = useState('')
-  const [periodo, setPeriodo] = useState<{ inicio: string; fim: string } | undefined>()
+  const [periodo, setPeriodo] = useState<{ inicio: string; fim: string } | { mes: string }>({ mes: mesAtual })
   const [periodoAplicado, setPeriodoAplicado] = useState(false)
   const [aviso, setAviso] = useState('')
   const [resumo, setResumo] = useState<ResumoDashboard | null>(null)
@@ -20,7 +37,7 @@ export function Painel({ servico = servicoDashboard }: { servico?: ServicoDashbo
   const [carregando, setCarregando] = useState(true)
   const [tentativa, setTentativa] = useState(0)
   const [offline, setOffline] = useState(() => typeof navigator !== 'undefined' && navigator.onLine === false)
-  const chaveConsulta = `${periodo?.inicio ?? ''}|${periodo?.fim ?? ''}|${tentativa}|${offline}`
+  const chaveConsulta = `${'mes' in periodo ? periodo.mes : `${periodo.inicio}|${periodo.fim}`}|${tentativa}|${offline}`
   const [chaveAnterior, setChaveAnterior] = useState(chaveConsulta)
   if (chaveConsulta !== chaveAnterior) {
     setChaveAnterior(chaveConsulta)
@@ -52,12 +69,13 @@ export function Painel({ servico = servicoDashboard }: { servico?: ServicoDashbo
   }, [servico, periodo, tentativa, offline])
 
   const aplicarPeriodo = () => {
-    if ((inicio && !fim) || (!inicio && fim)) {
+    if (mes === 'personalizado' && (!inicio || !fim)) {
       setAviso('Informe a data inicial e a data final.')
       return
     }
     setAviso('')
-    setPeriodo(inicio && fim ? { inicio, fim } : undefined)
+    setPeriodo(mes === 'personalizado' ? { inicio, fim } : { mes })
+    setTentativa(valor => valor + 1)
     setPeriodoAplicado(true)
   }
   const semRegistros = resumo?.resumo.diasRegistrados === 0 && resumo.evolucaoQuestionarios.length === 0
@@ -65,27 +83,33 @@ export function Painel({ servico = servicoDashboard }: { servico?: ServicoDashbo
   return (
     <section className="dashboard-page">
       <header className="dashboard-header">
-        <p className="dashboard-eyebrow">Resumo pessoal</p>
         <h1>Dashboard</h1>
-        <p>Acompanhe seus registros e resultados em um período selecionado.</p>
+        <p>Acompanhe seus registros e sua evolução.</p>
       </header>
 
       <section className="dashboard-period" aria-label="Filtro por período">
-        <SeletorData rotulo="Data inicial" valor={inicio} aoMudar={setInicio} maximo={fim || undefined} />
-        <SeletorData rotulo="Data final" valor={fim} aoMudar={setFim} minimo={inicio || undefined} />
+        <Selecao rotulo="Período" valor={mes} opcoes={opcoesPeriodo(mesAtual)} aoMudar={setMes} />
         <button type="button" className="button" onClick={aplicarPeriodo}>Filtrar</button>
+        {mes === 'personalizado' && <>
+          <SeletorData rotulo="Data inicial" valor={inicio} aoMudar={setInicio} maximo={fim || undefined} />
+          <SeletorData rotulo="Data final" valor={fim} aoMudar={setFim} minimo={inicio || undefined} />
+        </>}
       </section>
 
       {aviso && <p className="dashboard-periodo-aplicado" role="alert">{aviso}</p>}
       {periodoAplicado && (
-        <p className="dashboard-periodo-aplicado" role="status">
-          {periodo ? `Período selecionado: ${periodo.inicio} até ${periodo.fim}` : 'Período selecionado: mês atual'}
+        <p className="question-sr-only" role="status">
+          {`Período selecionado: ${'mes' in periodo ? formatarMes(periodo.mes) : `${periodo.inicio} até ${periodo.fim}`}`}
         </p>
       )}
 
       {offline ? <EstadoErro titulo="Você está offline" mensagem="Reconecte-se à internet para carregar o dashboard." /> : carregando ? <EstadoCarregamento mensagem="Carregando seu resumo…" /> : erro ? <EstadoErro mensagem={erro} tentarNovamente={() => setTentativa((valor) => valor + 1)} /> : resumo && (
-        <>
-          {semRegistros && <EstadoVazio titulo="Nenhum registro neste período" mensagem="Os check-ins e questionários concluídos neste intervalo aparecem aqui." />}
+        semRegistros ? <EntradaSuave><div className="catalogo-cartao catalogo-vazio">
+          <span className="catalogo-icone"><img src="/assets/figma/catalogo-vazio.svg" alt="" width="24" height="24" /></span>
+          <h3>Ainda não há dados</h3>
+          <p>Não há registros {resumo.periodo?.mes ? `para o mês de ${formatarMes(resumo.periodo.mes)}` : 'neste período'}. Faça check-ins e responda questionários para acompanhar sua evolução.</p>
+        </div></EntradaSuave> :
+        <EntradaSuave>
           {resumo.primeiroRegistro && (
             <article className="dashboard-card">
               <h2>Seu primeiro registro</h2>
@@ -93,17 +117,15 @@ export function Painel({ servico = servicoDashboard }: { servico?: ServicoDashbo
               <p>Ainda é cedo para comparar.</p>
             </article>
           )}
-          {resumo.resumo.diasRegistrados > 0 && <p>{resumo.resumo.diasRegistrados} check-in(s) no período.{resumo.resumo.mediaSonoHoras !== null ? ` Sono médio: ${resumo.resumo.mediaSonoHoras} h.` : ''}</p>}
-          <GraficoHumor serie={resumo.serieHumor} />
-          <ListaFatores fatores={fatoresDoResumo(resumo)} />
+          <ResumoVisual dados={resumo} />
           <UltimoResultado evolucao={resumo.evolucaoQuestionarios} />
-        </>
+          <aside className="dashboard-callout">
+            <img src="/assets/figma/historico-aviso.svg" alt="" width="24" height="24" />
+            <div><strong>Lembrete</strong><p>Os dados exibidos são para acompanhamento pessoal e não substituem orientação profissional.</p></div>
+          </aside>
+        </EntradaSuave>
       )}
 
-      <aside className="dashboard-callout">
-        <strong>Acompanhamento pessoal</strong>
-        <p>Os dados exibidos não substituem diagnóstico ou orientação profissional.</p>
-      </aside>
     </section>
   )
 }

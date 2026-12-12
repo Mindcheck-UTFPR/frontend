@@ -1,0 +1,31 @@
+.checkin-hub .checkin-hub__hoje { margin-top: 16px; }
+.checkin-hub__hoje header, .checkin-hub__calendario header {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.checkin-hub__hoje .question-section-label { margin: 0; }
+.checkin-hub .checkin-hub__hoje > p { margin: 12px 0; color: #1c2024; font-size: 16px; line-height: 24px; }
+.checkin-hub .checkin-hub__hoje > .button, .checkin-hub__historico { display: flex; width: 100%; min-height: 48px; border-radius: 12px; gap: 6px; font-size: 16px; }
+.checkin-hub .checkin-hub__pendente { color: #854600; background: #fff4c2; }
+.checkin-hub__humor { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.checkin-hub__humor > div { flex: 1; min-width: 0; }
+.checkin-hub__humor strong, .checkin-hub__humor small { display: block; }
+.checkin-hub__rotina { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; margin: 8px 0 0; }
+.checkin-hub__rotina div { padding: 8px; border-radius: 8px; background: #f7f7f9; }
+.checkin-hub__rotina dd { margin: 4px 0 0; font-size: 13px; font-weight: 600; }
+.checkin-hub__calendario { margin-bottom: 10px; }
+.checkin-hub .checkin-hub__calendario h3 { font-size: 14px; line-height: 20px; }
+.checkin-hub__calendario h3::first-letter { text-transform: uppercase; }
+.checkin-hub small, .checkin-hub dt { color: #60646c; font-size: 12px; }
+.checkin-hub__dias { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 4px 0; margin-top: 8px; }
+.checkin-hub__dias > * { min-height: 36px; display: grid; place-items: center; font-size: 12px; color: #686c78; }
+.checkin-hub__dias > .checkin-hub__semana { min-height: 24px; font-size: 10px; }
+.checkin-hub__dia { width: min(100%,32px); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; }
+.checkin-hub__dias [aria-current] .checkin-hub__dia { outline: 2px solid #1764ff; outline-offset: 1px; }
+.checkin-hub__legenda { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 0; margin: 12px 0 0; list-style: none; font-size: 10px; color: #60646c; }
+.checkin-hub__legenda li { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.checkin-hub__legenda i { width: 8px; height: 8px; border-radius: 50%; }
+.humor--muito_baixo { background: #3168ad; color: white; }
+.humor--baixo { background: #84b6d7; color: #162436; }
+.humor--neutro { background: #b1e96e; color: #172818; }
+.humor--bom { background: #08ad37; color: #111f14; }
+.humor--muito_bom { background: #0b5624; color: white; }

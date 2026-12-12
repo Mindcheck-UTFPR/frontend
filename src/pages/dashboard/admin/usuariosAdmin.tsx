@@ -10,7 +10,7 @@ function inicial(nome: string) {
 }
 
 export function UsuariosAdmin() {
-  const { dados, erro } = useConsulta<Resposta>('/admin/usuarios')
+  const { dados, erro, tentarNovamente } = useConsulta<Resposta>('/admin/usuarios')
   return (
     <section className="admin-page">
       <CabecalhoAdmin voltar={{ caminho: '/dashboard/admin', rotulo: '← Voltar ao painel' }}>
@@ -18,7 +18,7 @@ export function UsuariosAdmin() {
         <h1>Usuários autorizados</h1>
         <p className="admin-page__intro">Consulta das contas já cadastradas. Nenhuma conta é criada, alterada ou excluída por aqui.</p>
       </CabecalhoAdmin>
-      {erro ? <EstadoErro mensagem={erro} /> : !dados ? <p role="status">Carregando contas…</p> : dados.usuarios.length === 0 ? <EstadoVazio titulo="Nenhuma conta cadastrada" /> : (
+      {erro ? <EstadoErro mensagem={erro} tentarNovamente={tentarNovamente} /> : !dados ? <p role="status">Carregando contas…</p> : dados.usuarios.length === 0 ? <EstadoVazio titulo="Nenhuma conta cadastrada" /> : (
         <ul className="admin-page__lista">
           {dados.usuarios.map((usuario) => (
             <li className="admin-conta" key={usuario.id}>

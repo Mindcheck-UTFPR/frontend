@@ -19,6 +19,14 @@ const vazio: ResumoDashboard = {
   evolucaoQuestionarios: [],
   primeiroRegistro: null,
 }
+const comRegistros: ResumoDashboard = {
+  ...vazio,
+  resumo: { ...vazio.resumo, diasRegistrados: 2 },
+  serieHumor: [
+    { data: '2026-12-01', humor: 'bom', intensidade: null },
+    { data: '2026-12-02', humor: 'neutro', intensidade: null },
+  ],
+}
 
 function servico(resumo: ResumoDashboard = vazio): ServicoDashboard {
   return { carregar: vi.fn().mockResolvedValue(resumo) }
@@ -38,20 +46,20 @@ describe('Dashboard MIND-69', () => {
     render(<MemoryRouter><Painel servico={servico()} /></MemoryRouter>)
 
     expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
-    expect(await screen.findByText('Nenhum registro neste período')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Evolução do humor' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Fatores mais registrados' })).toBeInTheDocument()
+    expect(await screen.findByText('Ainda não há dados')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Evolução do humor' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Fatores mais registrados' })).not.toBeInTheDocument()
   })
 
   it('fornece alternativa textual ao gráfico', async () => {
-    render(<MemoryRouter><Painel servico={servico()} /></MemoryRouter>)
+    render(<MemoryRouter><Painel servico={servico(comRegistros)} /></MemoryRouter>)
 
-    expect(await screen.findByRole('img', { name: 'Gráfico de humor sem registros no período' })).toBeInTheDocument()
+    expect(await screen.findByRole('img', { name: 'Gráfico da evolução do humor no período' })).toBeInTheDocument()
     expect(screen.getByRole('table', { name: 'Alternativa textual ao gráfico de humor' })).toBeInTheDocument()
   })
 
   it('renderiza categorias de fatores sem dados', async () => {
-    render(<MemoryRouter><Painel servico={servico()} /></MemoryRouter>)
+    render(<MemoryRouter><Painel servico={servico(comRegistros)} /></MemoryRouter>)
 
     const tabela = await screen.findByRole('table', { name: 'Alternativa textual dos fatores mais registrados' })
     expect(within(tabela).getByText('Sono')).toBeInTheDocument()
@@ -61,7 +69,7 @@ describe('Dashboard MIND-69', () => {
   })
 
   it('oferece link real ao histórico de questionários sem criar resultado fictício', async () => {
-    render(<MemoryRouter><Painel servico={servico()} /></MemoryRouter>)
+    render(<MemoryRouter><Painel servico={servico(comRegistros)} /></MemoryRouter>)
 
     expect(await screen.findByRole('link', { name: 'Ver histórico de questionários' })).toHaveAttribute('href', '/history/questionnaires')
     expect(screen.getByText('Nenhum questionário concluído neste período.')).toBeInTheDocument()
