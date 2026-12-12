@@ -17,12 +17,13 @@ export type ResumoDashboard = {
   primeiroRegistro: { data: string; humor: HumorDashboard; sonoHoras: number | null; estudou: boolean | null; atividadeFisica: boolean | null } | null
 }
 export interface ServicoDashboard {
-  carregar(periodo?: { inicio: string; fim: string }): Promise<ResumoDashboard>
+  carregar(periodo?: { inicio: string; fim: string } | { mes: string }): Promise<ResumoDashboard>
 }
 export const servicoDashboard: ServicoDashboard = {
   async carregar(periodo) {
     const params = new URLSearchParams()
-    if (periodo) {
+    if (periodo && 'mes' in periodo) params.set('mes', periodo.mes)
+    else if (periodo) {
       params.set('dataInicio', periodo.inicio)
       params.set('dataFim', periodo.fim)
     }

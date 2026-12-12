@@ -22,16 +22,40 @@ export function diasDaSemana(agora = new Date()): DiaSemanaHumor[] {
     return { rotulo, data: iso, humor: null, atual: iso === hoje }
   })
 }
+function diaAnterior(data: string) {
+  const dia = new Date(`${data}T12:00:00Z`)
+  dia.setUTCDate(dia.getUTCDate() - 1)
+  return dia.toISOString().slice(0, 10)
+}
+
+async function carregarRegistros(hoje: string) {
+  const filtros = { inicio: '', fim: hoje, humor: '', pagina: 1, limite: 31 }
+  let lote = await servicoHistorico.listar(filtros)
+  const recentes = lote.registros
+  let esperado = recentes[0]?.data === hoje ? hoje : diaAnterior(hoje)
+  let sequencia = 0
+  while (lote.registros.length) {
+    for (const registro of lote.registros) {
+      if (registro.data !== esperado) return { recentes, sequencia }
+      sequencia++
+      esperado = diaAnterior(esperado)
+    }
+    if (!lote.temProxima) break
+    lote = await servicoHistorico.listar({ ...filtros, fim: esperado })
+  }
+  return { recentes, sequencia }
+}
+
 export const servicoTelaInicial: ServicoTelaInicial = {
   async carregar() {
     const dias = diasDaSemana()
     const hoje = dias.find((dia) => dia.atual)!.data!
-    const { registros } = await servicoHistorico.listar({ inicio: dias[0].data!, fim: hoje, humor: '', pagina: 1 })
+    const { recentes, sequencia } = await carregarRegistros(hoje)
     return { status: 'ready', dados: {
-      // Não inferir sequência a partir de uma semana parcial.
-      sequenciaCheckins: null,
+      primeiroUso: recentes.length === 0,
+      sequenciaCheckins: sequencia,
       diasSemana: dias.map((dia) => {
-        const registro = registros.find((item) => item.data === dia.data)
+        const registro = recentes.find((item) => item.data === dia.data)
         return { ...dia, humor: registro ? mapaHumor[registro.humor] : null }
       }),
     } }

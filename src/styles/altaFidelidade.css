@@ -53,3 +53,29 @@ button, input, textarea, select { font: inherit; }
 .mobile-navigation a.active { color:#1554d6; background:transparent; font-weight:600; }.mobile-navigation__indicator { display:grid; place-items:center; width:56px; max-width:100%; height:32px; border-radius:24px; }.mobile-navigation a.active .mobile-navigation__indicator { background:#eaf1ff; }.mobile-navigation__icon { display:block; width:24px; height:24px; background:currentColor; mask-size:contain; mask-repeat:no-repeat; mask-position:center; }.mobile-navigation__icon--home { mask-image:url('/assets/figma/nav-home.svg'); }.mobile-navigation__icon--checkin { mask-image:url('/assets/figma/nav-checkin.svg'); }.mobile-navigation__icon--questionarios { mask-image:url('/assets/figma/nav-questionarios.svg'); }.mobile-navigation__icon--dashboard { mask-image:url('/assets/figma/nav-dashboard.svg'); }.mobile-navigation__icon--historico { mask-image:url('/assets/figma/nav-historico.svg'); }
 .private-layout { padding-bottom:calc(80px + env(safe-area-inset-bottom)); }.app-header { display:none; border:0; background:#f9f9fb; }.app-header--home { display:flex; min-height:64px; padding:12px 24px; }.app-header__brand,.app-header__profile-label,.app-header__logout { display:none; }.private-layout__content:has(.home-page) { padding-top:0; }
 @media (max-width: 390px) { .public-layout { padding: 0; } .auth-shell { padding: 24px; } .onboarding__illustration img { height: 240px; } }
+.auth-shell { display:flex; flex-direction:column; }
+.auth-shell > form { display:flex; flex:1; flex-direction:column; }
+.auth-shell > form > fieldset { display:flex; flex:1; flex-direction:column; }
+.auth-shell .form-field input { min-height:44px; padding-block:8px; }
+.auth-shell__back { text-decoration:none; }
+.auth-shell:has(.login-logo) h1 { max-width:204px; }
+.auth-shell .login-logo { padding:clamp(24px,6dvh,48px) 0 clamp(22px,5dvh,38px); }
+.auth-shell .login-logo img:first-child { width:124px; height:94px; }
+.auth-shell .auth-primary { margin-top:auto; }
+.auth-shell .login-recovery { margin:0 0 20px; }
+.auth-shell__links { margin:20px 0 0; }
+.auth-feedback { display:flex; align-items:flex-start; gap:10px; margin:0 0 16px; padding:16px; border-radius:12px; font-size:14px; line-height:20px; }
+.auth-feedback img { flex:none; }
+.auth-feedback p { margin:4px 0 0; }
+.auth-feedback--erro { background:#feebec; color:#b82028; }
+.auth-feedback--sucesso { background:#e6f6eb; color:#177451; }
+@media (min-width:768px) {
+  .auth-shell .auth-primary { margin-top:24px; }
+}
+@media (max-height:660px) and (max-width:767px) {
+  .onboarding__illustration { min-height:144px; padding-block:8px; }
+  .onboarding__illustration img { height:clamp(136px,33dvh,230px); }
+  .onboarding__eyebrow { margin-top:8px; }
+  .onboarding__steps { margin:20px 0; }
+  .onboarding__description { min-height:0; }
+}

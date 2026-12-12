@@ -15,7 +15,7 @@ export function CampoFormulario({ id, label, type = 'text', error, hint, ...prop
           {...props}
           id={id}
           type={type === 'password' && visible ? 'text' : type}
-          aria-invalid={Boolean(error)}
+          aria-invalid={props['aria-invalid'] ?? Boolean(error)}
           aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
         />
         {type === 'password' && (

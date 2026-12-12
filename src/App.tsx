@@ -4,6 +4,7 @@ import { sessionStore } from './features/auth/session'
 import { LogoutButton } from './features/auth/logout-button'
 
 import { CheckinDiario } from './pages/checkin/checkinDiario'
+import { CheckinInicio } from './pages/checkin/checkinInicio'
 import { Painel } from './pages/dashboard/painel'
 import { ResultadoDetalhado } from './pages/dashboard/resultadoDetalhado'
 import { InicioAdmin } from './pages/dashboard/admin/inicioAdmin'
@@ -71,11 +72,9 @@ export function App() {
             <Route path="/profile/privacy" element={<PrivacidadePagina />} />
             <Route path="/profile/change-password" element={<AlterarSenha />} />
 
-            <Route path="/questionnaires" element={<ListaQuestionarios />} />
-            <Route
-              path="/questionnaires/:questionnaireId/instructions"
-              element={<InstrucoesQuestionario />}
-            />
+            <Route path="/questionnaires" element={<ListaQuestionarios />}>
+              <Route path=":questionnaireId/instructions" element={<InstrucoesQuestionario />} />
+            </Route>
             <Route
               path="/questionnaires/:questionnaireId/answer"
               element={<RespostasQuestionario />}
@@ -89,7 +88,9 @@ export function App() {
               element={<ResultadoQuestionario />}
             />
 
-            <Route path="/check-in" element={<CheckinDiario />} />
+            <Route path="/check-in" element={<CheckinInicio />} />
+            <Route path="/check-in/registrar" element={<CheckinDiario />} />
+            <Route path="/check-in/editar" element={<CheckinDiario editarAoAbrir />} />
 
             <Route path="/history" element={<Historico />} />
             <Route path="/history/questionnaires" element={<HistoricoQuestionarios />} />
