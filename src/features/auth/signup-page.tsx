@@ -17,6 +17,7 @@ export default function SignupPage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [fields, setFields] = useState<Record<string, string>>({})
+  const [preenchido, setPreenchido] = useState(false)
   const pending = useRef(false)
   useEffect(() => {
     let active = true
@@ -81,7 +82,10 @@ export default function SignupPage() {
   }
   return (
     <ModeloAutenticacao backTo="/login" title="Crie sua conta" description="Preencha seus dados para começar a usar o MindCheck.">
-      <form onSubmit={submit} noValidate aria-busy={busy}>
+      <form onSubmit={submit} onChange={evento => {
+        const dados = new FormData(evento.currentTarget)
+        setPreenchido(['nome', 'email', 'senha', 'confirmacao', 'termosAceitos', 'privacidadeAceita'].every(campo => Boolean(dados.get(campo))))
+      }} noValidate aria-busy={busy}>
         <AvisoErro message={error || configError} />
         {configError && (
           <Botao
@@ -176,10 +180,10 @@ export default function SignupPage() {
               )}
             </div>
           )}
-          <Botao type="submit" disabled={!config?.termosUrl}>
-            {busy ? 'Criando conta…' : 'Cadastrar'}
-          </Botao>
         </fieldset>
+        <Botao className="auth-primary" type="submit" disabled={busy || !config?.termosUrl || !preenchido}>
+          {busy ? 'Criando conta…' : 'Cadastrar'}
+        </Botao>
         <p className="auth-shell__links">
           Já tem uma conta? <Link to="/login">Entrar</Link>
         </p>
