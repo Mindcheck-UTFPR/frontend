@@ -57,5 +57,5 @@ it('oferece edição no detalhe quando o registro pode ser editado', async () =>
   )
 
   const editar = await screen.findByRole('link', { name: 'Editar check-in de hoje' })
-  expect(editar).toHaveAttribute('href', '/check-in')
+  expect(editar).toHaveAttribute('href', '/check-in/editar')
 })

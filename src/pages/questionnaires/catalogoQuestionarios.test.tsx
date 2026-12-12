@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
 import { sessionStore } from '../../features/auth/session'
@@ -31,25 +31,25 @@ it('abre as instruções antes de iniciar e sinaliza o questionário indisponív
   render(
     <MemoryRouter initialEntries={['/questionnaires']}>
       <Routes>
-        <Route path="/questionnaires" element={<ListaQuestionarios />} />
-        <Route
-          path="/questionnaires/:questionnaireId/instructions"
-          element={<InstrucoesQuestionario />}
-        />
+        <Route path="/questionnaires" element={<ListaQuestionarios />}>
+          <Route path=":questionnaireId/instructions" element={<InstrucoesQuestionario />} />
+        </Route>
         <Route path="/questionnaires/1/answer" element={<p>Execução do questionário 1</p>} />
       </Routes>
     </MemoryRouter>,
   )
 
-  const instrucoes = await screen.findByRole('link', { name: 'Ver instruções' })
-  expect(screen.getByText('Questionário em espera')).toBeInTheDocument()
-  expect(screen.getByText(/Nova resposta disponível/)).toBeInTheDocument()
-  expect(screen.queryByRole('link', { name: 'Começar ou continuar' })).not.toBeInTheDocument()
+  const disponivel = await screen.findByRole('heading', { name: 'Questionário disponível' })
+  const instrucoes = within(disponivel.closest('article')!).getByRole('link', { name: 'Detalhes' })
+  expect(screen.getByRole('heading', { name: 'Questionário em espera' })).toBeInTheDocument()
+  expect(screen.getByText('Aguarde o prazo para responder de novo')).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: 'Iniciar questionário' })).not.toBeInTheDocument()
 
   fireEvent.click(instrucoes)
-  expect(await screen.findByText('Instruções de teste')).toBeInTheDocument()
+  const dialogo = await screen.findByRole('dialog', { name: 'Questionário disponível' })
+  expect(within(dialogo).getByText('Instruções de teste')).toBeInTheDocument()
   expect(request).toHaveBeenLastCalledWith('/questionarios/1')
 
-  fireEvent.click(screen.getByRole('link', { name: 'Começar ou continuar' }))
+  fireEvent.click(within(dialogo).getByRole('link', { name: 'Iniciar questionário' }))
   expect(await screen.findByText('Execução do questionário 1')).toBeInTheDocument()
 })
