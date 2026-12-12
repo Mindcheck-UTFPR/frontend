@@ -29,7 +29,7 @@ function PrimeiroCheckin() {
   return <EntradaSuave>
     <section className="home-checkin">
       <div className="home-first-checkin__titulo">
-        <span className="mobile-navigation__icon mobile-navigation__icon--checkin" aria-hidden="true" />
+        <span className="home-first-checkin__icone"><span className="mobile-navigation__icon mobile-navigation__icon--checkin" aria-hidden="true" /></span>
         <div><h2>Faça seu primeiro check-in</h2><p>Como você está se sentindo hoje?</p></div>
       </div>
       <Link className="button" to="/check-in/registrar">Fazer check-in</Link>

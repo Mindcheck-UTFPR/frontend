@@ -46,9 +46,9 @@ export function ResumoVisual({ dados }: { dados: ResumoDashboard }) {
       <ul className="checkin-hub__legenda" aria-label="Legenda de humor">
         {Object.entries(rotulosHumorDashboard).map(([valor, texto]) => <li key={valor}><i className={`humor--${valor}`} />{texto}</li>)}
       </ul>
-      <table className="question-sr-only"><caption>Alternativa textual ao gráfico de humor</caption><tbody>
+      <div className="question-sr-only"><table><caption>Alternativa textual ao gráfico de humor</caption><tbody>
         {serieHumor.length ? serieHumor.map(dia => <tr key={dia.data}><th scope="row">{dia.data.split('-').reverse().join('/')}</th><td>{rotulosHumorDashboard[dia.humor]}</td></tr>) : <tr><th scope="row">Período</th><td>Nenhum registro</td></tr>}
-      </tbody></table>
+      </tbody></table></div>
     </section>
     <section aria-labelledby="dashboard-sono">
       <header><h3 id="dashboard-sono">Sono</h3><span>Média: {horas(resumo.mediaSonoHoras)}</span></header>
@@ -62,9 +62,9 @@ export function ResumoVisual({ dados }: { dados: ResumoDashboard }) {
         </div>
       </div>
       <p>Barras claras: noites com menos de 6h de sono.</p>
-      <table className="question-sr-only"><caption>Alternativa textual ao gráfico de sono</caption><tbody>
+      <div className="question-sr-only"><table><caption>Alternativa textual ao gráfico de sono</caption><tbody>
         {serieSono.length ? serieSono.map(dia => <tr key={dia.data}><th scope="row">{dia.data.split('-').reverse().join('/')}</th><td>{horas(dia.horas)}</td></tr>) : <tr><th scope="row">Período</th><td>Nenhum registro</td></tr>}
-      </tbody></table>
+      </tbody></table></div>
     </section>
     <section className="dashboard-resumo-visual__rotina" aria-label="Fatores mais registrados">
       {[
@@ -73,12 +73,12 @@ export function ResumoVisual({ dados }: { dados: ResumoDashboard }) {
       ].map(({ nome, valor }) => <div key={nome}><h3>{nome}</h3><p>{valor.diasSim}/{valor.totalDiasPeriodo} dias</p>
         <progress aria-label={nome} className="question-progress" value={valor.diasSim} max={valor.totalDiasPeriodo || 1} />
       </div>)}
-      <table className="question-sr-only"><caption>Alternativa textual dos fatores mais registrados</caption><tbody>
+      <div className="question-sr-only"><table><caption>Alternativa textual dos fatores mais registrados</caption><tbody>
         <tr><th scope="row">Sono</th><td>{horas(fatores.sonoHoras.media)}</td></tr>
         <tr><th scope="row">Estudo</th><td>{fatores.estudou.diasSim} dias</td></tr>
         <tr><th scope="row">Atividade física</th><td>{fatores.atividadeFisica.diasSim} dias</td></tr>
         <tr><th scope="row">Humor</th><td>{resumo.humorPredominante ? rotulosHumorDashboard[resumo.humorPredominante] : 'Sem registros'}</td></tr>
-      </tbody></table>
+      </tbody></table></div>
     </section>
   </section>
 }

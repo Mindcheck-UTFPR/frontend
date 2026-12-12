@@ -1,10 +1,10 @@
-.home-titulo__linha { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+.home-titulo__linha { grid-column:1/-1; display:flex; align-items:center; gap:12px; }
 .home-titulo__linha .home-page__avatar { margin:0; width:40px; height:40px; background:#dce7ff; }
-.home-sequencia { display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border:1px solid #d9d9e0; border-radius:999px; background:#fff; color:#1c2024; font-size:14px; }
+.home-sequencia { display:inline-flex; align-items:center; gap:6px; margin-inline-start:auto; padding:5px 12px; border:1px solid #d9d9e0; border-radius:999px; background:#fff; color:#1c2024; font-size:14px; white-space:nowrap; }
 .home-sequencia svg,.home-week__titulo svg { color:#a15c00; }
 .home-week__titulo { display:flex; align-items:center; gap:6px; margin:0 0 12px; font-size:18px; line-height:26px; }
 .home-first-checkin__titulo { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
-.home-first-checkin__titulo > span { flex:none; }
+.home-first-checkin__icone { display:grid; place-items:center; flex:none; width:44px; height:44px; border-radius:12px; background:#ffffff2b; }
 .home-first-checkin__titulo p { margin:0; }
 .home-first-checkin__card h3 { font-size:14px; line-height:20px; margin-bottom:4px; }
 .home-first-checkin__card .button { margin-top:12px; width:100%; }

@@ -104,12 +104,12 @@ export function Painel({ servico = servicoDashboard }: { servico?: ServicoDashbo
       )}
 
       {offline ? <EstadoErro titulo="Você está offline" mensagem="Reconecte-se à internet para carregar o dashboard." /> : carregando ? <EstadoCarregamento mensagem="Carregando seu resumo…" /> : erro ? <EstadoErro mensagem={erro} tentarNovamente={() => setTentativa((valor) => valor + 1)} /> : resumo && (
-        semRegistros ? <EntradaSuave><div className="catalogo-cartao catalogo-vazio">
+        semRegistros ? <EntradaSuave className="dashboard-conteudo"><div className="catalogo-cartao catalogo-vazio">
           <span className="catalogo-icone"><img src="/assets/figma/catalogo-vazio.svg" alt="" width="24" height="24" /></span>
           <h3>Ainda não há dados</h3>
           <p>Não há registros {resumo.periodo?.mes ? `para o mês de ${formatarMes(resumo.periodo.mes)}` : 'neste período'}. Faça check-ins e responda questionários para acompanhar sua evolução.</p>
         </div></EntradaSuave> :
-        <EntradaSuave>
+        <EntradaSuave className="dashboard-conteudo">
           {resumo.primeiroRegistro && (
             <article className="dashboard-card">
               <h2>Seu primeiro registro</h2>
