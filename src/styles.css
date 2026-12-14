@@ -270,5 +270,6 @@ a {
   background: #2563eb;
 }
 
-#root { width: min(100%, 440px); min-height: 100dvh; margin-inline: auto; background: #f9f9fb; box-shadow: 0 0 24px #17264114; }
-.mobile-navigation { width: min(100%, 440px); margin-inline: auto; }
+:root { --app-width: 440px; }
+#root { width: min(100%, var(--app-width)); min-height: 100dvh; margin-inline: auto; background: #f9f9fb; box-shadow: 0 0 24px #17264114; }
+.mobile-navigation { width: min(100%, var(--app-width)); margin-inline: auto; }
