@@ -202,6 +202,4 @@
 @media (prefers-reduced-motion: reduce) {
   .catalogo-esqueleto span, .question-spinner { animation: none; }
 }
-@media (max-width: 767px) {
-  .private-layout__content:has(.catalogo-questionarios) { padding: max(16px, env(safe-area-inset-top)) 24px 24px; }
-}
+.private-layout__content:has(.catalogo-questionarios) { padding: max(16px, env(safe-area-inset-top)) 24px 24px; }

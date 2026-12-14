@@ -1,6 +1,6 @@
 .conta-avatar-trigger { padding:0; border:0; background:none; border-radius:50%; cursor:pointer; }
 .conta-avatar-trigger .profile-avatar { width:40px; height:40px; font-size:16px; font-weight:600; }
-.conta-drawer { position:fixed; z-index:51; inset:0 auto 0 0; width:min(300px,calc(100% - 48px)); display:flex; flex-direction:column; gap:12px; padding:max(16px,env(safe-area-inset-top)) 24px max(40px,env(safe-area-inset-bottom)); border-radius:0 28px 28px 0; background:#fff; overflow:auto; animation:conta-entrada .24s cubic-bezier(.22,1,.36,1); }
+.conta-drawer { position:fixed; z-index:51; inset:0 auto 0 max(0px, (100% - var(--app-width)) / 2); width:min(300px,calc(100% - 48px)); display:flex; flex-direction:column; gap:12px; padding:max(16px,env(safe-area-inset-top)) 24px max(40px,env(safe-area-inset-bottom)); border-radius:0 28px 28px 0; background:#fff; overflow:auto; animation:conta-entrada .24s cubic-bezier(.22,1,.36,1); }
 .conta-drawer .button { display:flex; width:100%; gap:8px; }
 .conta-fechar { align-self:flex-end; display:grid; place-items:center; width:40px; height:40px; margin-right:-8px; border:0; border-radius:50%; background:none; cursor:pointer; }
 .conta-identidade { display:grid; justify-items:center; text-align:center; margin-bottom:4px; overflow-wrap:anywhere; }
