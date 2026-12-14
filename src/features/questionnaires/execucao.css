@@ -58,11 +58,9 @@
   .mc-dialog.question-dialog { animation: none; }
   .question-progress > span, .question-options > label { transition: none; }
 }
-@media (max-width: 767px) {
-  .private-layout.private-layout--questionario { padding: 0; }
-  .private-layout--questionario .private-layout__body { min-height: 100dvh; }
-  .private-layout--questionario .private-layout__content { padding: 0; }
-  .private-layout--questionario .question-page { min-height: 100dvh; padding: max(12px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom)); }
-  .private-layout--questionario:has(.question-page--execucao) { background: #fff; }
-  .question-actions { position: sticky; bottom: 0; z-index: 1; background: #fff; padding-bottom: env(safe-area-inset-bottom); }
-}
+.private-layout.private-layout--questionario { padding: 0; }
+.private-layout--questionario .private-layout__body { min-height: 100dvh; }
+.private-layout--questionario .private-layout__content { padding: 0; }
+.private-layout--questionario .question-page { min-height: 100dvh; padding: max(12px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom)); }
+.private-layout--questionario:has(.question-page--execucao) { background: #fff; }
+.question-actions { position: sticky; bottom: 0; z-index: 1; background: #fff; padding-bottom: env(safe-area-inset-bottom); }
